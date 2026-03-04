@@ -1,0 +1,150 @@
+// This is your Prisma schema file,
+// learn more about it in the docs: https://pris.ly/d/prisma-schema
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "mongodb"
+  url      = env("DATABASE_URL")
+}
+
+// Patient request model
+model PatientRequest {
+  id            String   @id @default(auto()) @map("_id") @db.ObjectId
+  // Step 1
+  motifs        String[]
+  details       String?
+  painLevel     Int
+  // Step 2
+  antecedents   String?
+  traitements   String?
+  ordonnanceUrl String?
+  // Step 3
+  prenom        String
+  nom           String
+  dateNaissance String?
+  telephone     String
+  email         String
+  // Meta
+  status        String   @default("pending")
+  createdAt     DateTime @default(now())
+  updatedAt     DateTime @updatedAt
+}
+
+// Praticien/Candidature model
+model PraticienRequest {
+  id              String   @id @default(auto()) @map("_id") @db.ObjectId
+  // Step 1
+  jobType         String
+  profession      String
+  experienceYears Int
+  aboutMe         String?
+  // Step 2
+  prenom          String
+  nom             String
+  email           String
+  telephone       String
+  cvUrl           String?
+  // Meta
+  status          String   @default("pending")
+  createdAt       DateTime @default(now())
+  updatedAt       DateTime @updatedAt
+}
+
+// Partenaire request model
+model PartenaireRequest {
+  id                String   @id @default(auto()) @map("_id") @db.ObjectId
+  prenom            String
+  nom               String
+  entreprise        String
+  secteur           String
+  email             String
+  telephone         String
+  proposition       String?
+  contactPreference String   @default("email")
+  // Meta
+  status            String   @default("pending")
+  createdAt         DateTime @default(now())
+  updatedAt         DateTime @updatedAt
+}
+
+// Testimonials
+model Testimonial {
+  id        String   @id @default(auto()) @map("_id") @db.ObjectId
+  name      String
+  content   String
+  visitDate String
+  isActive  Boolean  @default(true)
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+}
+
+// Equipment
+model Equipment {
+  id          String   @id @default(auto()) @map("_id") @db.ObjectId
+  name        String
+  brand       String
+  description String
+  details     String
+  imageUrl    String?
+  category    String
+  isActive    Boolean  @default(true)
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+}
+
+// Partners
+model Partner {
+  id        String   @id @default(auto()) @map("_id") @db.ObjectId
+  name      String
+  logoUrl   String?
+  website   String?
+  isActive  Boolean  @default(true)
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+}
+
+// Locations
+model Location {
+  id            String   @id @default(auto()) @map("_id") @db.ObjectId
+  city          String
+  addresses     Json
+  phone         String
+  hours         String
+  accessibility String?
+  languages     String[]
+  transport     String[]
+  googleMaps    String?
+  appleMaps     String?
+  isActive      Boolean  @default(true)
+  createdAt     DateTime @default(now())
+  updatedAt     DateTime @updatedAt
+}
+
+// Specializations
+model Specialization {
+  id          String   @id @default(auto()) @map("_id") @db.ObjectId
+  name        String
+  icon        String?
+  description String?
+  isActive    Boolean  @default(true)
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+}
+
+// Appointments
+model Appointment {
+  id          String   @id @default(auto()) @map("_id") @db.ObjectId
+  firstName   String
+  lastName    String
+  email       String
+  phone       String
+  date        DateTime
+  reason      String
+  locationId  String   @db.ObjectId
+  status      String   @default("pending")
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+}

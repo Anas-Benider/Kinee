@@ -1,0 +1,11 @@
+export { default as Header } from './Header';
+export { default as Hero } from './Hero';
+export { default as Testimonials } from './Testimonials';
+export { default as Specializations } from './Specializations';
+export { default as Equipment } from './Equipment';
+export { default as Partners } from './Partners';
+export { default as Contact } from './Contact';
+export { default as Footer } from './Footer';
+export { default as PatientModal } from './PatientModal';
+export { default as PraticienModal } from './PraticienModal';
+export { default as PartenaireModal } from './PartenaireModal';
