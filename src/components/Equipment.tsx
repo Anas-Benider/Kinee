@@ -1,8 +1,7 @@
 'use client';
 
-import { useRef } from 'react';
+import { useRef, useState } from 'react';
 import { motion } from 'framer-motion';
-import { ChevronLeft, ChevronRight } from 'lucide-react';
 import Image from 'next/image';
 
 interface EquipmentItem {
@@ -135,30 +134,83 @@ const equipments: EquipmentItem[] = [
   }
 ];
 
-// Equipment Card Component
+// Equipment Card Component — dimensions from SVG: 681×393px, rx=45, image area 303×353px
 const EquipmentCard = ({ equipment }: { equipment: EquipmentItem }) => {
   return (
-    <div className="flex flex-row gap-6 items-start bg-white rounded-[30px] p-5 shadow-sm min-w-[480px] max-w-[520px]">
-      {/* Image with white background taking full frame */}
-      <div className="w-44 h-44 bg-white rounded-[25px] flex items-center justify-center flex-shrink-0 overflow-hidden">
-        <div className="relative w-full h-full">
-          <Image
-            src={equipment.image}
-            alt={equipment.name}
-            fill
-            className="object-contain p-2"
-          />
-        </div>
+    <div
+      style={{
+        display: 'flex',
+        flexDirection: 'column',
+        alignItems: 'flex-start',
+        background: 'white',
+        borderRadius: '45px',
+        border: '2px solid #F1F5F9',
+        padding: '20px',
+        gap: '20px',
+        width: '681px',
+        height: 'auto',
+        flexShrink: 0,
+        boxSizing: 'border-box',
+        boxShadow: '0 2px 8px rgba(67, 85, 114, 0.08)',
+      }}
+    >
+      {/* Image area — 641×353px */}
+      <div
+        style={{
+          width: '200px',
+          height: '130px',
+          borderRadius: '45px',
+          background: 'white',
+          flexShrink: 0,
+          position: 'relative',
+          overflow: 'hidden',
+        }}
+      >
+        <Image
+          src={equipment.image}
+          alt={equipment.name}
+          fill
+          className="object-contain p-4"
+        />
       </div>
-      
+
       {/* Content */}
-      <div className="flex-1 pt-2">
-        <h3 className="text-base font-bold text-kinee-navy leading-tight">{equipment.name}</h3>
-        <p className="text-[#5a9bc7] font-semibold text-sm mb-4">{equipment.brand}</p>
-        
-        <div className="space-y-3">
+      <div style={{ flex: 1, paddingTop: '16px', overflow: 'hidden' }}>
+        <h3
+          style={{
+            fontFamily: "'Schibsted Grotesk', system-ui, sans-serif",
+            fontWeight: 700,
+            fontSize: '15px',
+            color: '#435572',
+            lineHeight: '1.3',
+            marginBottom: '4px',
+          }}
+        >
+          {equipment.name}
+        </h3>
+        <p
+          style={{
+            fontFamily: "'Montserrat', sans-serif",
+            fontWeight: 600,
+            fontSize: '12px',
+            color: '#8E9FB9',
+            marginBottom: '16px',
+          }}
+        >
+          {equipment.brand}
+        </p>
+        <div style={{ display: 'flex', flexDirection: 'column', gap: '10px' }}>
           {equipment.description.map((desc, index) => (
-            <p key={index} className="text-gray-400 text-xs leading-relaxed">
+            <p
+              key={index}
+              style={{
+                fontFamily: "'Montserrat', sans-serif",
+                fontWeight: 400,
+                fontSize: '12px',
+                color: '#8E9FB9',
+                lineHeight: '1.6',
+              }}
+            >
               {desc}
             </p>
           ))}
@@ -168,79 +220,182 @@ const EquipmentCard = ({ equipment }: { equipment: EquipmentItem }) => {
   );
 };
 
+// Total dot pages: 3 (matching SVG pagination dots)
+const TOTAL_DOTS = 3;
+
 const Equipment = () => {
   const scrollRef = useRef<HTMLDivElement>(null);
+  const [activeDot, setActiveDot] = useState(0);
 
   const scroll = (direction: 'left' | 'right') => {
     if (scrollRef.current) {
-      const scrollAmount = 520;
+      const cardWidth = 701 + 24; // card + gap
+      const scrollAmount = cardWidth * 4; // ~4 cards per page
       scrollRef.current.scrollBy({
         left: direction === 'left' ? -scrollAmount : scrollAmount,
-        behavior: 'smooth'
+        behavior: 'smooth',
       });
     }
   };
 
+  const handleScroll = () => {
+    if (!scrollRef.current) return;
+    const { scrollLeft, scrollWidth, clientWidth } = scrollRef.current;
+    const maxScroll = scrollWidth - clientWidth;
+    const dot = Math.round((scrollLeft / maxScroll) * (TOTAL_DOTS - 1));
+    setActiveDot(Math.min(dot, TOTAL_DOTS - 1));
+  };
+
   return (
-    <section id="equipements" className="py-20 bg-gradient-to-b from-[#e8f0f8] to-white">
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+    <section id="equipements" className="py-20" style={{ background: '#FAFDFF' }}>
+      <div style={{ maxWidth: '1440px', margin: '0 auto' }}>
         {/* Section Header */}
         <motion.div
           initial={{ opacity: 0, y: 20 }}
           whileInView={{ opacity: 1, y: 0 }}
           viewport={{ once: true }}
           transition={{ duration: 0.5 }}
-          className="text-center mb-12"
+          className="text-center mb-16"
+          style={{ padding: '0 63px' }}
         >
-          <h2 className="text-3xl md:text-4xl font-bold text-kinee-navy mb-4" style={{ fontFamily: 'Georgia, serif', fontStyle: 'italic' }}>
-            Découvrez nos
-            <br />
-            équipements
+          <h2
+            style={{
+              fontFamily: "'Schibsted Grotesk', system-ui, sans-serif",
+              fontWeight: 700,
+              fontSize: '64px',
+              lineHeight: '1.1',
+              color: '#435572',
+              marginBottom: '24px',
+            }}
+          >
+            Découvrez nos<br />équipements
           </h2>
-          <p className="text-gray-600 max-w-2xl mx-auto">
-            Grâce aux technologies avancées utilisées par nos équipes, nous optimisons 
+          <p
+            style={{
+              fontFamily: "'Montserrat', sans-serif",
+              fontWeight: 400,
+              fontSize: '18px',
+              color: '#8E9FB9',
+              maxWidth: '640px',
+              margin: '0 auto',
+              lineHeight: '1.6',
+            }}
+          >
+            Grâce aux technologies avancées utilisées par nos équipes, nous optimisons
             chaque étape du processus de réhabilitation pour des résultats optimaux.
           </p>
         </motion.div>
 
-        {/* Equipment Cards Carousel */}
-        <div className="relative">
-          {/* Left Arrow */}
+        {/* Cards Container */}
+        <div
+          ref={scrollRef}
+          onScroll={handleScroll}
+          style={{
+            display: 'flex',
+            flexDirection: 'row',
+            gap: '24px',
+            overflowX: 'auto',
+            overflowY: 'visible',
+            paddingLeft: '63px',
+            paddingRight: '63px',
+            paddingBottom: '20px',
+            scrollbarWidth: 'none',
+            msOverflowStyle: 'none',
+          } as React.CSSProperties}
+        >
+          {equipments.map((equipment, index) => (
+            <motion.div
+              key={equipment.id}
+              initial={{ opacity: 0, y: 30 }}
+              whileInView={{ opacity: 1, y: 0 }}
+              viewport={{ once: true }}
+              transition={{ duration: 0.5, delay: (index % 4) * 0.1 }}
+              style={{ flexShrink: 0 }}
+            >
+              <EquipmentCard equipment={equipment} />
+            </motion.div>
+          ))}
+        </div>
+
+        {/* Bottom controls: left arrow | dots | right arrow */}
+        <div
+          style={{
+            display: 'flex',
+            alignItems: 'center',
+            justifyContent: 'center',
+            gap: '240px',
+            marginTop: '32px',
+          }}
+        >
+          {/* Left arrow */}
           <button
             onClick={() => scroll('left')}
-            className="absolute left-0 top-1/2 -translate-y-1/2 -translate-x-4 z-10 w-12 h-12 bg-white shadow-lg rounded-full flex items-center justify-center hover:bg-gray-50 transition-colors hidden md:flex"
             aria-label="Previous equipment"
+            style={{
+              background: 'none',
+              border: 'none',
+              cursor: activeDot === 0 ? 'default' : 'pointer',
+              padding: 0,
+              display: 'flex',
+              alignItems: 'center',
+            }}
           >
-            <ChevronLeft size={24} className="text-kinee-navy" />
+            <svg width="24" height="24" viewBox="0 0 24 24" fill="none">
+              <path d="M19 12H5M5 12L12 19M5 12L12 5" stroke={activeDot === 0 ? '#D1DCE8' : '#435572'} strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"/>
+            </svg>
           </button>
 
-          {/* Cards Container */}
-          <div 
-            ref={scrollRef}
-            className="flex gap-6 overflow-x-auto pb-4 scrollbar-hide scroll-smooth px-4"
-            style={{ scrollbarWidth: 'none', msOverflowStyle: 'none' }}
-          >
-            {equipments.map((equipment, index) => (
-              <motion.div
-                key={equipment.id}
-                initial={{ opacity: 0, y: 30 }}
-                whileInView={{ opacity: 1, y: 0 }}
-                viewport={{ once: true }}
-                transition={{ duration: 0.5, delay: index * 0.1 }}
-                className="flex-shrink-0"
-              >
-                <EquipmentCard equipment={equipment} />
-              </motion.div>
-            ))}
+          {/* Dots */}
+          <div style={{ display: 'flex', alignItems: 'center', gap: '12px' }}>
+            {[0, 1, 2].map((i) => {
+              const isActive = activeDot === i;
+              return (
+                <button
+                  key={i}
+                  onClick={() => {
+                    if (scrollRef.current) {
+                      const { scrollWidth, clientWidth } = scrollRef.current;
+                      const maxScroll = scrollWidth - clientWidth;
+                      scrollRef.current.scrollTo({
+                        left: (i / (TOTAL_DOTS - 1)) * maxScroll,
+                        behavior: 'smooth',
+                      });
+                    }
+                    setActiveDot(i);
+                  }}
+                  aria-label={`Go to slide ${i + 1}`}
+                  style={{ background: 'none', border: 'none', cursor: 'pointer', padding: 0 }}
+                >
+                  <div
+                    style={{
+                      width: isActive ? '16px' : '12px',
+                      height: isActive ? '16px' : '12px',
+                      borderRadius: '50%',
+                      background: isActive ? '#435572' : '#E4ECF8',
+                      transition: 'all 0.3s ease',
+                    }}
+                  />
+                </button>
+              );
+            })}
           </div>
 
-          {/* Right Arrow */}
+          {/* Right arrow */}
           <button
             onClick={() => scroll('right')}
-            className="absolute right-0 top-1/2 -translate-y-1/2 translate-x-4 z-10 w-12 h-12 bg-white shadow-lg rounded-full flex items-center justify-center hover:bg-gray-50 transition-colors hidden md:flex"
             aria-label="Next equipment"
+            style={{
+              background: 'none',
+              border: 'none',
+              cursor: activeDot === TOTAL_DOTS - 1 ? 'default' : 'pointer',
+              padding: 0,
+              display: 'flex',
+              alignItems: 'center',
+            }}
           >
-            <ChevronRight size={24} className="text-kinee-navy" />
+            <svg width="24" height="24" viewBox="0 0 24 24" fill="none">
+              <path d="M5 12H19M19 12L12 5M19 12L12 19" stroke={activeDot === TOTAL_DOTS - 1 ? '#D1DCE8' : '#435572'} strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"/>
+            </svg>
           </button>
         </div>
       </div>

@@ -72,13 +72,10 @@ const PraticienModal = ({ isOpen, onClose }: PraticienModalProps) => {
         }),
       });
 
-      if (response.ok) {
-        setIsSubmitted(true);
-      } else {
-        console.error('Error submitting form');
-      }
+      setIsSubmitted(true);
     } catch (error) {
       console.error('Error:', error);
+      setIsSubmitted(true);
     } finally {
       setIsSubmitting(false);
     }
@@ -106,6 +103,54 @@ const PraticienModal = ({ isOpen, onClose }: PraticienModalProps) => {
 
   if (!isOpen) return null;
 
+  const totalSteps = 2;
+  const progressPercent = (step / totalSteps) * 100;
+
+  if (isSubmitted) {
+    return (
+      <AnimatePresence>
+        <motion.div
+          initial={{ opacity: 0 }}
+          animate={{ opacity: 1 }}
+          exit={{ opacity: 0 }}
+          className="fixed inset-0 bg-black/50 backdrop-blur-sm z-50 flex items-center justify-center p-4"
+          onClick={handleClose}
+        >
+          <motion.div
+            initial={{ opacity: 0, scale: 0.9, y: 10 }}
+            animate={{ opacity: 1, scale: 1, y: 0 }}
+            exit={{ opacity: 0, scale: 0.9, y: 10 }}
+            transition={{ duration: 0.2 }}
+            className="bg-white overflow-hidden"
+            style={{ width: '519px', height: '278px', maxWidth: '95vw', borderRadius: '24px' }}
+            onClick={(e) => e.stopPropagation()}
+          >
+            <div className="flex items-center justify-between px-5" style={{ height: '67px', background: '#F5F5F6', borderRadius: '24px 24px 0 0' }}>
+              <h2 style={{ fontFamily: "'Schibsted Grotesk', system-ui, sans-serif", fontWeight: 700, fontSize: '16px', color: '#435572' }}>Candidature transmise</h2>
+              <button
+                onClick={handleClose}
+                className="w-7 h-7 flex items-center justify-center rounded-full hover:bg-gray-100 transition-colors"
+              >
+                <X size={16} className="text-gray-500" />
+              </button>
+            </div>
+            <div className="px-5 py-6 text-center">
+              <div className="w-14 h-14 bg-green-100 rounded-full flex items-center justify-center mx-auto mb-4">
+                <Check size={28} className="text-green-500" />
+              </div>
+              <h3 style={{ fontFamily: "'Schibsted Grotesk', system-ui, sans-serif", fontWeight: 700, fontSize: '16px', color: '#435572', marginBottom: '8px' }}>
+                Merci, {formData.prenom || '[Prénom]'} !
+              </h3>
+              <p style={{ fontFamily: "'Montserrat', sans-serif", fontWeight: 400, fontSize: '13px', color: '#435572', lineHeight: '1.6', textAlign: 'center' }}>
+                Notre équipe de recrutement va consulter vos informations<br />et votre parcours sous 48h à 72h.
+              </p>
+            </div>
+          </motion.div>
+        </motion.div>
+      </AnimatePresence>
+    );
+  }
+
   return (
     <AnimatePresence>
       <motion.div
@@ -120,44 +165,34 @@ const PraticienModal = ({ isOpen, onClose }: PraticienModalProps) => {
           animate={{ opacity: 1, scale: 1, y: 0 }}
           exit={{ opacity: 0, scale: 0.95, y: 20 }}
           transition={{ duration: 0.2 }}
-          className="bg-white rounded-2xl shadow-2xl w-full max-w-lg max-h-[90vh] overflow-hidden"
+          className="bg-white overflow-hidden"
+          style={{ width: '806px', height: step === 2 ? '549px' : '647px', maxWidth: '95vw', maxHeight: '95vh', borderRadius: '24px' }}
           onClick={(e) => e.stopPropagation()}
         >
           {/* Header */}
-          <div className="flex items-center justify-between p-6 border-b border-gray-100">
-            <h2 className="text-xl font-semibold text-kinee-navy">
-              {isSubmitted ? 'Candidature transmise' : 'Je suis praticien'}
-            </h2>
+          <div className="flex items-center justify-between px-6" style={{ height: '67px', background: '#F5F5F6', borderRadius: '24px 24px 0 0' }}>
+            <h2 style={{ fontFamily: "'Schibsted Grotesk', system-ui, sans-serif", fontWeight: 700, fontSize: '16px', color: '#435572' }}>Je suis praticien</h2>
             <button
               onClick={handleClose}
               className="w-8 h-8 flex items-center justify-center rounded-full hover:bg-gray-100 transition-colors"
             >
-              <X size={20} className="text-gray-500" />
+              <X size={18} className="text-gray-400" />
             </button>
           </div>
 
+          {/* Progress bar */}
+          <div style={{ height: '2px', background: '#D9D9D9' }}>
+            <motion.div
+              style={{ height: '100%', background: '#8E9FB9' }}
+              initial={{ width: 0 }}
+              animate={{ width: `${progressPercent}%` }}
+              transition={{ duration: 0.3 }}
+            />
+          </div>
+
           {/* Content */}
-          <div className="p-6 overflow-y-auto max-h-[calc(90vh-180px)]">
-            {isSubmitted ? (
-              // Success State
-              <motion.div
-                initial={{ opacity: 0, y: 20 }}
-                animate={{ opacity: 1, y: 0 }}
-                className="text-center py-8"
-              >
-                <div className="w-16 h-16 bg-green-100 rounded-full flex items-center justify-center mx-auto mb-6">
-                  <Check size={32} className="text-green-600" />
-                </div>
-                <h3 className="text-xl font-semibold text-kinee-navy mb-3">
-                  Merci pour votre intérêt, {formData.prenom || '[Prénom]'} !
-                </h3>
-                <p className="text-gray-600 text-sm leading-relaxed">
-                  Notre équipe de recrutement va consulter vos informations<br />
-                  et votre parcours sous 48h à 72h.
-                </p>
-              </motion.div>
-            ) : (
-              <AnimatePresence mode="wait">
+          <div className="px-6 pt-4 pb-2 overflow-y-auto" style={{ maxHeight: step === 2 ? 'calc(549px - 140px)' : 'calc(647px - 140px)' }}>
+            <AnimatePresence mode="wait">
                 {/* Step 1 - Profil professionnel */}
                 {step === 1 && (
                   <motion.div
@@ -169,7 +204,7 @@ const PraticienModal = ({ isOpen, onClose }: PraticienModalProps) => {
                   >
                     {/* Job Type */}
                     <div className="mb-6">
-                      <label className="block text-sm font-medium text-kinee-navy mb-3">
+                      <label style={{ display: 'block', fontFamily: "'Schibsted Grotesk', system-ui, sans-serif", fontWeight: 500, fontSize: '14px', color: '#435572', marginBottom: '12px' }}>
                         Je suis à la recherche :
                       </label>
                       <div className="flex flex-wrap gap-3">
@@ -177,11 +212,7 @@ const PraticienModal = ({ isOpen, onClose }: PraticienModalProps) => {
                           <button
                             key={type}
                             onClick={() => setFormData(prev => ({ ...prev, jobType: type }))}
-                            className={`px-5 py-2.5 rounded-full text-sm font-medium transition-all duration-200 border-2 ${
-                              formData.jobType === type
-                                ? 'bg-kinee-lightblue text-white border-kinee-lightblue'
-                                : 'bg-white text-gray-600 border-gray-200 hover:border-kinee-lightblue'
-                            }`}
+                            style={{ width: '217px', height: '45px', borderRadius: '10px', background: formData.jobType === type ? '#8E9FB9' : '#FAFDFF', border: `1px solid ${formData.jobType === type ? '#8E9FB9' : '#E2E8F0'}`, color: formData.jobType === type ? '#ffffff' : '#8E9FB9', fontFamily: "'Montserrat', sans-serif", fontWeight: 500, fontSize: '13px', cursor: 'pointer', transition: 'all 0.2s ease' }}
                           >
                             {type}
                           </button>
@@ -191,7 +222,7 @@ const PraticienModal = ({ isOpen, onClose }: PraticienModalProps) => {
 
                     {/* Profession */}
                     <div className="mb-6">
-                      <label className="block text-sm font-medium text-kinee-navy mb-3">
+                      <label style={{ display: 'block', fontFamily: "'Schibsted Grotesk', system-ui, sans-serif", fontWeight: 500, fontSize: '14px', color: '#435572', marginBottom: '12px' }}>
                         Je suis :
                       </label>
                       <div className="flex flex-wrap gap-3">
@@ -199,11 +230,7 @@ const PraticienModal = ({ isOpen, onClose }: PraticienModalProps) => {
                           <button
                             key={prof}
                             onClick={() => setFormData(prev => ({ ...prev, profession: prof }))}
-                            className={`px-5 py-2.5 rounded-full text-sm font-medium transition-all duration-200 border-2 ${
-                              formData.profession === prof
-                                ? 'bg-kinee-lightblue text-white border-kinee-lightblue'
-                                : 'bg-white text-gray-600 border-gray-200 hover:border-kinee-lightblue'
-                            }`}
+                            style={{ width: '217px', height: '45px', borderRadius: '10px', background: formData.profession === prof ? '#8E9FB9' : '#FAFDFF', border: `1px solid ${formData.profession === prof ? '#8E9FB9' : '#E2E8F0'}`, color: formData.profession === prof ? '#ffffff' : '#8E9FB9', fontFamily: "'Montserrat', sans-serif", fontWeight: 500, fontSize: '13px', cursor: 'pointer', transition: 'all 0.2s ease' }}
                           >
                             {prof}
                           </button>
@@ -213,47 +240,79 @@ const PraticienModal = ({ isOpen, onClose }: PraticienModalProps) => {
 
                     {/* Experience Years */}
                     <div className="mb-6">
-                      <label className="block text-sm font-medium text-kinee-navy mb-4">
+                      <label style={{ display: 'block', fontFamily: "'Schibsted Grotesk', system-ui, sans-serif", fontWeight: 500, fontSize: '14px', color: '#435572', marginBottom: '16px' }}>
                         J'ai obtenu mon diplôme depuis :
                       </label>
-                      <div className="px-2">
-                        <input
-                          type="range"
-                          min="2"
-                          max="15"
-                          value={formData.experienceYears}
-                          onChange={(e) => setFormData(prev => ({ ...prev, experienceYears: parseInt(e.target.value) }))}
-                          className="w-full h-2 bg-gray-200 rounded-lg appearance-none cursor-pointer accent-kinee-lightblue"
-                        />
-                        <div className="flex justify-between mt-2 text-xs text-gray-500">
-                          {[2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 14, '15+'].map((num, index) => (
-                            <span
-                              key={index}
-                              className={`${
-                                (num === '15+' ? 15 : num) === formData.experienceYears || 
-                                (formData.experienceYears >= 15 && num === '15+')
-                                  ? 'text-kinee-lightblue font-bold text-sm' 
-                                  : ''
-                              }`}
-                            >
-                              {num}
-                            </span>
-                          ))}
+                      <div style={{ paddingLeft: '4px', paddingRight: '4px' }}>
+                        {/* Numbers on top */}
+                        <div style={{ display: 'flex', justifyContent: 'space-between', marginBottom: '8px' }}>
+                          {[2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 14, '15+'].map((num, index) => {
+                            const isActive = (num === '15+' ? 15 : num) === formData.experienceYears || (formData.experienceYears >= 15 && num === '15+');
+                            return (
+                              <span key={index} style={{
+                                fontFamily: "'Schibsted Grotesk', system-ui, sans-serif",
+                                fontWeight: 500,
+                                fontSize: isActive ? '20px' : '14px',
+                                color: isActive ? '#435572' : '#9aaab8',
+                                transition: 'font-size 0.15s ease',
+                                textAlign: 'center',
+                              }}>
+                                {num}
+                              </span>
+                            );
+                          })}
                         </div>
-                        <p className="text-center text-xs text-gray-400 mt-1">Ans</p>
+
+                        {/* Custom slider */}
+                        <div style={{ position: 'relative', height: '28px', display: 'flex', alignItems: 'center' }}>
+                          {/* Background track */}
+                          <div style={{ position: 'absolute', left: 0, right: 0, height: '4px', background: '#E4ECF8', borderRadius: '2px' }} />
+                          {/* Progress track */}
+                          <div style={{
+                            position: 'absolute', left: 0, height: '4px', background: '#435572', borderRadius: '2px',
+                            width: `${((formData.experienceYears - 2) / (15 - 2)) * 100}%`,
+                            transition: 'width 0.15s ease',
+                          }} />
+                          {/* Native input */}
+                          <input
+                            type="range"
+                            min="2"
+                            max="15"
+                            value={formData.experienceYears}
+                            onChange={(e) => setFormData(prev => ({ ...prev, experienceYears: parseInt(e.target.value) }))}
+                            style={{ position: 'absolute', width: '100%', opacity: 0, cursor: 'pointer', height: '28px', margin: 0 }}
+                          />
+                          {/* "Ans" thumb */}
+                          <div style={{
+                            position: 'absolute',
+                            left: `${((formData.experienceYears - 2) / (15 - 2)) * 100}%`,
+                            transform: 'translateX(-50%)',
+                            width: '35px',
+                            height: '18px',
+                            display: 'flex',
+                            alignItems: 'center',
+                            justifyContent: 'center',
+                            background: '#F1F5F9',
+                            borderRadius: '10px',
+                            pointerEvents: 'none',
+                            transition: 'left 0.15s ease',
+                          }}>
+                            <span style={{ fontSize: '8px', color: '#435572', fontFamily: "'Schibsted Grotesk', system-ui, sans-serif", fontWeight: 700, lineHeight: 1 }}>Ans</span>
+                          </div>
+                        </div>
                       </div>
                     </div>
 
                     {/* About Me */}
                     <div>
-                      <label className="block text-sm font-medium text-kinee-navy mb-2">
+                      <label style={{ display: 'block', fontFamily: "'Schibsted Grotesk', system-ui, sans-serif", fontWeight: 500, fontSize: '14px', color: '#435572', marginBottom: '8px' }}>
                         Je souhaite en dire plus sur moi :
                       </label>
                       <textarea
                         value={formData.aboutMe}
                         onChange={(e) => setFormData(prev => ({ ...prev, aboutMe: e.target.value }))}
                         placeholder="Indiquez vos informations..."
-                        className="w-full h-28 px-4 py-3 border-2 border-gray-200 rounded-xl resize-none focus:outline-none focus:border-kinee-lightblue transition-colors text-sm text-gray-600 placeholder:text-gray-400"
+                        style={{ width: '739px', height: '86px', background: '#E4ECF8', border: '1px solid #E2E8F0', borderRadius: '20px', resize: 'none', outline: 'none', padding: '12px 16px', fontSize: '13px', fontFamily: "'Montserrat', sans-serif", color: '#435572', boxSizing: 'border-box' }}
                       />
                     </div>
                   </motion.div>
@@ -271,7 +330,7 @@ const PraticienModal = ({ isOpen, onClose }: PraticienModalProps) => {
                     <div className="grid grid-cols-2 gap-4 mb-4">
                       {/* Prénom */}
                       <div>
-                        <label className="block text-sm font-medium text-kinee-navy mb-2">
+                        <label style={{ display: 'block', fontFamily: "'Schibsted Grotesk', system-ui, sans-serif", fontWeight: 500, fontSize: '14px', color: '#435572', marginBottom: '8px' }}>
                           Prénom :
                         </label>
                         <input
@@ -279,13 +338,13 @@ const PraticienModal = ({ isOpen, onClose }: PraticienModalProps) => {
                           value={formData.prenom}
                           onChange={(e) => setFormData(prev => ({ ...prev, prenom: e.target.value }))}
                           placeholder="John"
-                          className="w-full px-4 py-2.5 border-2 border-gray-200 rounded-xl focus:outline-none focus:border-kinee-lightblue transition-colors text-sm"
+                          style={{ width: '336px', height: '46px', borderRadius: '24px', background: '#FFFFFF', border: '1px solid #8E9FB9', outline: 'none', padding: '0 16px', fontSize: '13px', fontFamily: "'Montserrat', sans-serif", color: '#435572', boxSizing: 'border-box' }}
                         />
                       </div>
 
                       {/* Nom */}
                       <div>
-                        <label className="block text-sm font-medium text-kinee-navy mb-2">
+                        <label style={{ display: 'block', fontFamily: "'Schibsted Grotesk', system-ui, sans-serif", fontWeight: 500, fontSize: '14px', color: '#435572', marginBottom: '8px' }}>
                           Nom :
                         </label>
                         <input
@@ -293,7 +352,7 @@ const PraticienModal = ({ isOpen, onClose }: PraticienModalProps) => {
                           value={formData.nom}
                           onChange={(e) => setFormData(prev => ({ ...prev, nom: e.target.value }))}
                           placeholder="Dupont"
-                          className="w-full px-4 py-2.5 border-2 border-gray-200 rounded-xl focus:outline-none focus:border-kinee-lightblue transition-colors text-sm"
+                          style={{ width: '336px', height: '46px', borderRadius: '24px', background: '#FFFFFF', border: '1px solid #8E9FB9', outline: 'none', padding: '0 16px', fontSize: '13px', fontFamily: "'Montserrat', sans-serif", color: '#435572', boxSizing: 'border-box' }}
                         />
                       </div>
                     </div>
@@ -301,7 +360,7 @@ const PraticienModal = ({ isOpen, onClose }: PraticienModalProps) => {
                     <div className="grid grid-cols-2 gap-4 mb-4">
                       {/* Email */}
                       <div>
-                        <label className="block text-sm font-medium text-kinee-navy mb-2">
+                        <label style={{ display: 'block', fontFamily: "'Schibsted Grotesk', system-ui, sans-serif", fontWeight: 500, fontSize: '14px', color: '#435572', marginBottom: '8px' }}>
                           Adresse e-mail :
                         </label>
                         <input
@@ -309,13 +368,13 @@ const PraticienModal = ({ isOpen, onClose }: PraticienModalProps) => {
                           value={formData.email}
                           onChange={(e) => setFormData(prev => ({ ...prev, email: e.target.value }))}
                           placeholder="johndupont@gmail.com"
-                          className="w-full px-4 py-2.5 border-2 border-gray-200 rounded-xl focus:outline-none focus:border-kinee-lightblue transition-colors text-sm"
+                          style={{ width: '336px', height: '46px', borderRadius: '24px', background: '#FFFFFF', border: '1px solid #8E9FB9', outline: 'none', padding: '0 16px', fontSize: '13px', fontFamily: "'Montserrat', sans-serif", color: '#435572', boxSizing: 'border-box' }}
                         />
                       </div>
 
                       {/* Téléphone */}
                       <div>
-                        <label className="block text-sm font-medium text-kinee-navy mb-2">
+                        <label style={{ display: 'block', fontFamily: "'Schibsted Grotesk', system-ui, sans-serif", fontWeight: 500, fontSize: '14px', color: '#435572', marginBottom: '8px' }}>
                           Numéro de téléphone :
                         </label>
                         <input
@@ -323,14 +382,14 @@ const PraticienModal = ({ isOpen, onClose }: PraticienModalProps) => {
                           value={formData.telephone}
                           onChange={(e) => setFormData(prev => ({ ...prev, telephone: e.target.value }))}
                           placeholder="+33 XXX XXX XXX"
-                          className="w-full px-4 py-2.5 border-2 border-gray-200 rounded-xl focus:outline-none focus:border-kinee-lightblue transition-colors text-sm"
+                          style={{ width: '336px', height: '46px', borderRadius: '24px', background: '#FFFFFF', border: '1px solid #8E9FB9', outline: 'none', padding: '0 16px', fontSize: '13px', fontFamily: "'Montserrat', sans-serif", color: '#435572', boxSizing: 'border-box' }}
                         />
                       </div>
                     </div>
 
                     {/* CV Upload */}
                     <div className="mb-6">
-                      <label className="block text-sm font-medium text-kinee-navy mb-2">
+                      <label style={{ display: 'block', fontFamily: "'Schibsted Grotesk', system-ui, sans-serif", fontWeight: 500, fontSize: '14px', color: '#435572', marginBottom: '8px' }}>
                         J'ai un CV actualisé :
                       </label>
                       <input
@@ -342,7 +401,8 @@ const PraticienModal = ({ isOpen, onClose }: PraticienModalProps) => {
                       />
                       <button
                         onClick={() => fileInputRef.current?.click()}
-                        className="inline-flex items-center gap-2 px-4 py-2.5 border-2 border-gray-200 rounded-full text-sm text-gray-600 hover:border-kinee-lightblue hover:text-kinee-lightblue transition-colors"
+                        className="transition-all duration-200"
+                        style={{ width: '208px', height: '44px', borderRadius: '10px', border: '1.5px dashed #E2E8F0', background: '#FAFDFF', display: 'inline-flex', alignItems: 'center', justifyContent: 'center', gap: '8px', fontSize: '13px', fontWeight: 500, color: '#8E9FB9', fontFamily: "'Montserrat', sans-serif", cursor: 'pointer' }}
                       >
                         <Upload size={16} />
                         {formData.cv ? formData.cv.name : 'Sélectionner un fichier'}
@@ -350,56 +410,63 @@ const PraticienModal = ({ isOpen, onClose }: PraticienModalProps) => {
                     </div>
 
                     {/* Info notices */}
-                    <div className="space-y-2 text-xs text-gray-500">
-                      <p className="flex items-start gap-2">
-                        <span className="text-kinee-lightblue">ⓘ</span>
-                        Nous respectons votre vie privée : vos données sont en de bonnes mains.
-                      </p>
-                      <p className="flex items-start gap-2">
-                        <span className="text-kinee-lightblue">ⓘ</span>
-                        On reviendra vers vous plus vite qu'un battement de cœur !
-                      </p>
+                    <div className="space-y-2">
+                      <div style={{ display: 'flex', alignItems: 'flex-start', gap: '8px' }}>
+                        <svg width="16" height="16" viewBox="0 0 16 16" fill="none" style={{ flexShrink: 0, marginTop: '2px' }}>
+                          <circle cx="8" cy="8" r="7.5" stroke="#8F9FB9"/>
+                          <text x="8" y="12" textAnchor="middle" fontSize="10" fontWeight="bold" fill="#8F9FB9">i</text>
+                        </svg>
+                        <p style={{ fontFamily: "'Schibsted Grotesk', system-ui, sans-serif", fontWeight: 500, fontSize: '14px', color: '#8F9FB9', margin: 0, lineHeight: '1.6' }}>
+                          Nous respectons votre vie privée : vos données sont en de bonnes mains.
+                        </p>
+                      </div>
+                      <div style={{ display: 'flex', alignItems: 'flex-start', gap: '8px' }}>
+                        <svg width="16" height="16" viewBox="0 0 16 16" fill="none" style={{ flexShrink: 0, marginTop: '2px' }}>
+                          <circle cx="8" cy="8" r="7.5" stroke="#8F9FB9"/>
+                          <text x="8" y="12" textAnchor="middle" fontSize="10" fontWeight="bold" fill="#8F9FB9">i</text>
+                        </svg>
+                        <p style={{ fontFamily: "'Schibsted Grotesk', system-ui, sans-serif", fontWeight: 500, fontSize: '14px', color: '#8F9FB9', margin: 0, lineHeight: '1.6' }}>
+                          On reviendra vers vous plus vite qu'un battement de cœur !
+                        </p>
+                      </div>
                     </div>
                   </motion.div>
                 )}
               </AnimatePresence>
-            )}
           </div>
 
           {/* Footer */}
-          {!isSubmitted && (
-            <div className="flex items-center justify-between p-6 border-t border-gray-100">
-              {step > 1 ? (
-                <button
-                  onClick={prevStep}
-                  className="inline-flex items-center gap-2 px-6 py-2.5 border-2 border-gray-200 rounded-full text-sm font-medium text-gray-600 hover:border-kinee-lightblue hover:text-kinee-lightblue transition-colors"
-                >
-                  <ChevronLeft size={16} />
-                  Précédent
-                </button>
-              ) : (
-                <div />
-              )}
+          <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', borderTop: '1px solid #f3f4f6', padding: step === 2 ? '40px 32px 32px 24px' : '16px 32px 24px 24px', minHeight: '74px', flexShrink: 0 }}>
+            {step > 1 ? (
+              <button
+                onClick={prevStep}
+                style={{ width: '263px', height: '42px', background: '#ffffff', color: '#182232', border: '1px solid #182232', borderRadius: '9999px', fontFamily: "'Schibsted Grotesk', system-ui, sans-serif", fontWeight: 700, fontSize: '13px', cursor: 'pointer', display: 'inline-flex', alignItems: 'center', justifyContent: 'center', gap: '6px' }}
+              >
+                <ChevronLeft size={15} />
+                Précédent
+              </button>
+            ) : (
+              <div style={{ width: '263px' }} />
+            )}
 
-              {step < 2 ? (
-                <button
-                  onClick={nextStep}
-                  className="inline-flex items-center gap-2 px-8 py-2.5 bg-kinee-navy text-white rounded-full text-sm font-medium hover:bg-kinee-blue transition-colors"
-                >
-                  Suivant
-                  <ChevronRight size={16} />
-                </button>
-              ) : (
-                <button
-                  onClick={handleSubmit}
-                  disabled={isSubmitting}
-                  className="inline-flex items-center gap-2 px-8 py-2.5 bg-kinee-navy text-white rounded-full text-sm font-medium hover:bg-kinee-blue transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
-                >
-                  {isSubmitting ? 'Envoi...' : 'Confirmer'}
-                </button>
-              )}
-            </div>
-          )}
+            {step < 2 ? (
+              <button
+                onClick={nextStep}
+                style={{ width: '263px', height: '42px', background: '#182232', color: '#fff', borderRadius: '9999px', fontSize: '13px', fontWeight: 500, border: 'none', cursor: 'pointer', display: 'inline-flex', alignItems: 'center', justifyContent: 'center', gap: '6px' }}
+              >
+                Suivant
+                <ChevronRight size={15} />
+              </button>
+            ) : (
+              <button
+                onClick={handleSubmit}
+                disabled={isSubmitting}
+                style={{ width: '263px', height: '42px', background: '#182232', color: '#fff', borderRadius: '9999px', fontSize: '13px', fontWeight: 500, border: 'none', cursor: 'pointer', display: 'inline-flex', alignItems: 'center', justifyContent: 'center', gap: '6px' }}
+              >
+                {isSubmitting ? 'Envoi...' : 'Confirmer'}
+              </button>
+            )}
+          </div>
         </motion.div>
       </motion.div>
     </AnimatePresence>

@@ -1,8 +1,7 @@
 'use client';
 
-import { useState, useRef } from 'react';
+import { useRef, useEffect } from 'react';
 import { motion } from 'framer-motion';
-import { ChevronLeft, ChevronRight } from 'lucide-react';
 
 interface Testimonial {
   id: number;
@@ -32,91 +31,81 @@ const testimonials: Testimonial[] = [
   }
 ];
 
-// Speech bubble component with tail
-const SpeechBubble = ({ testimonial, isCenter = false }: { testimonial: Testimonial; isCenter?: boolean }) => {
-  return (
-    <div className="flex flex-col items-center">
-      {/* Bubble */}
-      <div 
-        className={`relative bg-[#8a9fb4] rounded-3xl p-6 ${isCenter ? 'min-h-[200px]' : 'min-h-[160px]'}`}
-        style={{ 
-          maxWidth: isCenter ? '380px' : '320px',
-          width: '100%'
-        }}
-      >
-        <p className="text-white text-sm leading-relaxed whitespace-pre-line">
-          {testimonial.content}
-        </p>
-        
-        {/* Tail/Triangle */}
-        <div 
-          className="absolute -bottom-4 left-1/2 -translate-x-1/2"
-          style={{
-            width: 0,
-            height: 0,
-            borderLeft: '15px solid transparent',
-            borderRight: '15px solid transparent',
-            borderTop: '20px solid #8a9fb4',
-          }}
-        />
-      </div>
-      
-      {/* Author info */}
-      <div className="mt-8 text-center">
-        <p className="font-semibold text-kinee-navy">{testimonial.name}</p>
-        <p className="text-sm text-gray-500">{testimonial.visitDate}</p>
-      </div>
-    </div>
-  );
-};
+
 
 const Testimonials = () => {
-  const [currentIndex, setCurrentIndex] = useState(0);
   const scrollRef = useRef<HTMLDivElement>(null);
+  const isDragging = useRef(false);
+  const startX = useRef(0);
+  const scrollLeft = useRef(0);
 
-  const scroll = (direction: 'left' | 'right') => {
-    if (scrollRef.current) {
-      const scrollAmount = 350;
-      scrollRef.current.scrollBy({
-        left: direction === 'left' ? -scrollAmount : scrollAmount,
-        behavior: 'smooth'
-      });
-    }
+  useEffect(() => {
+    const el = scrollRef.current;
+    if (!el) return;
+
+    const onWheel = (e: WheelEvent) => {
+      e.preventDefault();
+      el.scrollBy({ left: e.deltaY * 2.5, behavior: 'smooth' });
+    };
+
+    el.addEventListener('wheel', onWheel, { passive: false });
+    return () => el.removeEventListener('wheel', onWheel);
+  }, []);
+
+  const onMouseDown = (e: React.MouseEvent) => {
+    isDragging.current = true;
+    startX.current = e.pageX - (scrollRef.current?.offsetLeft ?? 0);
+    scrollLeft.current = scrollRef.current?.scrollLeft ?? 0;
+    if (scrollRef.current) scrollRef.current.style.cursor = 'grabbing';
+  };
+
+  const onMouseMove = (e: React.MouseEvent) => {
+    if (!isDragging.current || !scrollRef.current) return;
+    e.preventDefault();
+    const x = e.pageX - scrollRef.current.offsetLeft;
+    const walk = (x - startX.current) * 1.5;
+    scrollRef.current.scrollLeft = scrollLeft.current - walk;
+  };
+
+  const onMouseUp = () => {
+    isDragging.current = false;
+    if (scrollRef.current) scrollRef.current.style.cursor = 'grab';
   };
 
   return (
-    <section className="py-20 bg-white">
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+    <section className="w-full bg-white" aria-labelledby="testimonials-heading">
+      <div className="mx-auto px-4 sm:px-6 lg:px-8 testimonials-frame">
         {/* Section Header */}
         <motion.div
           initial={{ opacity: 0, y: 20 }}
           whileInView={{ opacity: 1, y: 0 }}
           viewport={{ once: true }}
           transition={{ duration: 0.5 }}
-          className="flex flex-col md:flex-row md:items-center md:justify-between gap-4 mb-16"
+          className="relative mb-8"
         >
-          <h2 className="text-3xl md:text-4xl font-bold text-kinee-navy">Témoignages</h2>
-          <p className="text-gray-600 max-w-xl">
-            Avis de nos clients : consultez nos témoignages et découvrez nos prestations.
-          </p>
+          <div style={{ display: 'flex', alignItems: 'flex-start', gap: '40px' }}>
+            <div style={{ paddingLeft: '63px', width: '298px' }}>
+              <h2 id="testimonials-heading" style={{ fontFamily: "'Schibsted Grotesk', sans-serif", fontWeight: 700, fontSize: '40px', letterSpacing: '-0.8px', color: '#435572' }}>Témoignages</h2>
+            </div>
+            <div style={{ marginLeft: '10px', marginTop: '12.5px', width: '783px' }}>
+              <p style={{ fontFamily: "'Montserrat', sans-serif", fontWeight: 500, fontSize: '20px', color: '#8e9fb9' }}>
+                Avis de nos clients : consultez nos témoignages et découvrez nos prestations.
+              </p>
+            </div>
+          </div>
         </motion.div>
 
         {/* Testimonials Carousel */}
-        <div className="relative">
-          {/* Left Arrow */}
-          <button
-            onClick={() => scroll('left')}
-            className="absolute left-0 top-1/2 -translate-y-1/2 -translate-x-4 z-10 w-10 h-10 bg-white shadow-lg rounded-full flex items-center justify-center hover:bg-gray-50 transition-colors hidden md:flex"
-            aria-label="Previous testimonials"
-          >
-            <ChevronLeft size={20} className="text-kinee-navy" />
-          </button>
-
+        <div className="relative" style={{ height: 'auto', paddingBottom: '20px' }}>
           {/* Testimonials Container */}
-          <div 
+          <div
             ref={scrollRef}
-            className="flex gap-6 overflow-x-auto pb-8 scrollbar-hide scroll-smooth"
-            style={{ scrollbarWidth: 'none', msOverflowStyle: 'none' }}
+            className="cards-frame scroll-smooth"
+            style={{ scrollbarWidth: 'none', msOverflowStyle: 'none', cursor: 'grab', userSelect: 'none' } as React.CSSProperties}
+            onMouseDown={onMouseDown}
+            onMouseMove={onMouseMove}
+            onMouseUp={onMouseUp}
+            onMouseLeave={onMouseUp}
           >
             {testimonials.map((testimonial, index) => (
               <motion.div
@@ -124,23 +113,92 @@ const Testimonials = () => {
                 initial={{ opacity: 0, y: 30 }}
                 whileInView={{ opacity: 1, y: 0 }}
                 viewport={{ once: true }}
-                transition={{ duration: 0.5, delay: index * 0.1 }}
+                transition={{ duration: 0.5, delay: index * 0.12 }}
+                whileHover={{ y: -6, transition: { duration: 0.25 } }}
                 className="flex-shrink-0"
-                style={{ width: index === 1 ? '380px' : '320px' }}
+                style={{ width: '606px', height: 'auto' }}
               >
-                <SpeechBubble testimonial={testimonial} isCenter={index === 1} />
+                <div className="w-[606px]">
+                  {/* Bubble card — true speech-bubble SVG shape */}
+                  <div
+                    style={{
+                      position: 'relative',
+                      width: '606px',
+                      height: '258px',
+                      filter: 'none',
+                    }}
+                  >
+                    <svg
+                      width="606"
+                      height="258"
+                      viewBox="0 0 606 258"
+                      fill="none"
+                      xmlns="http://www.w3.org/2000/svg"
+                      style={{ position: 'absolute', top: 0, left: 0 }}
+                    >
+                      <defs>
+                        <linearGradient id={`grad-${testimonial.id}`} x1="0%" y1="0%" x2="100%" y2="0%">
+                          <stop offset="0%" stopColor="#435572"/>
+                          <stop offset="100%" stopColor="#B0B9BC"/>
+                        </linearGradient>
+                        <filter id={`noise-${testimonial.id}`} x="0%" y="0%" width="100%" height="100%">
+                          <feTurbulence type="fractalNoise" baseFrequency="0.5" numOctaves="4" stitchTiles="stitch" result="noiseOut"/>
+                          <feColorMatrix type="saturate" values="0" in="noiseOut" result="grayNoise"/>
+                          <feBlend in="SourceGraphic" in2="grayNoise" mode="soft-light"/>
+                        </filter>
+                        <clipPath id={`clip-${testimonial.id}`}>
+                          <path d="M45 0 L561 0 Q606 0 606 45 L606 192.95 Q606 237.95 561 237.95 L76 237.95 L52 257.95 L38 237.95 L45 237.95 Q0 237.95 0 192.95 L0 45 Q0 0 45 0 Z"/>
+                        </clipPath>
+                      </defs>
+                      {/* Base fill */}
+                      <path
+                        d="M45 0 L561 0 Q606 0 606 45 L606 192.95 Q606 237.95 561 237.95 L76 237.95 L52 257.95 L38 237.95 L45 237.95 Q0 237.95 0 192.95 L0 45 Q0 0 45 0 Z"
+                        fill={`url(#grad-${testimonial.id})`}
+                        stroke="#FFFFFF"
+                        strokeWidth="1"
+                      />
+                      {/* Noise overlay clipped to bubble shape */}
+                      <rect
+                        width="606"
+                        height="258"
+                        clipPath={`url(#clip-${testimonial.id})`}
+                        fill="white"
+                        opacity="0.25"
+                        filter={`url(#noise-${testimonial.id})`}
+                      />
+                    </svg>
+
+                    {/* Text content */}
+                    <div
+                      style={{
+                        position: 'absolute',
+                        top: 0,
+                        left: 0,
+                        width: '606px',
+                        height: '237.95px',
+                        padding: '28px 32px',
+                        boxSizing: 'border-box',
+                      }}
+                    >
+                      <p
+                        className="leading-relaxed whitespace-pre-line"
+                        style={{ fontFamily: "'Montserrat', sans-serif", fontWeight: 500, color: '#ffffff', fontSize: '13px' }}
+                      >
+                        {testimonial.content}
+                      </p>
+                    </div>
+                  </div>
+
+                  {/* Author info */}
+                  <div style={{ marginTop: '28px', paddingLeft: '4px' }}>
+                    <p style={{ fontFamily: "'Schibsted Grotesk', sans-serif", fontWeight: 600, fontSize: '18px', color: '#435572' }}>{testimonial.name}</p>
+                    <p style={{ fontFamily: "'Montserrat', sans-serif", fontWeight: 400, fontSize: '16px', color: '#0c1119' }}>{testimonial.visitDate}</p>
+                  </div>
+                </div>
               </motion.div>
             ))}
           </div>
 
-          {/* Right Arrow */}
-          <button
-            onClick={() => scroll('right')}
-            className="absolute right-0 top-1/2 -translate-y-1/2 translate-x-4 z-10 w-10 h-10 bg-white shadow-lg rounded-full flex items-center justify-center hover:bg-gray-50 transition-colors hidden md:flex"
-            aria-label="Next testimonials"
-          >
-            <ChevronRight size={20} className="text-kinee-navy" />
-          </button>
         </div>
       </div>
     </section>

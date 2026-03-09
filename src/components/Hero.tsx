@@ -12,46 +12,110 @@ const Hero = () => {
   return (
     <section id="presentation" className="relative min-h-screen overflow-hidden">
       {/* Background gradient */}
-      <div 
+      <div
         className="absolute inset-0"
         style={{
-          background: 'linear-gradient(135deg, #ffffff 0%, #f5f8fb 40%, #e8f0f7 70%, #d4e3f0 100%)'
+          background: 'linear-gradient(to right, #ffffff 0%, #8E9FB9 100%)'
         }}
       />
       
-      <div className="relative max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-32 pb-20">
-        <div className="grid lg:grid-cols-2 gap-12 items-center min-h-[70vh]">
+      <div className="relative max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-20 pb-20">
+        <div className="grid lg:grid-cols-2 gap-12 items-start min-h-[70vh]">
           {/* Content */}
           <motion.div
             initial={{ opacity: 0, x: -30 }}
             animate={{ opacity: 1, x: 0 }}
             transition={{ duration: 0.6 }}
-            className="text-center lg:text-left z-10"
+            className="text-center lg:text-left"
+            style={{ position: 'relative', zIndex: 20, marginLeft: '-40px', marginTop: '120px' }}
           >
-            <h1 className="text-4xl md:text-5xl lg:text-6xl font-bold text-kinee-navy leading-tight mb-6">
-              Par les <span className="text-kinee-lightblue">kinés</span>,
-              <br />
-              pour les <span className="text-kinee-lightblue">patients</span>
+            <h1
+              className="hero-title mb-6"
+              style={{ color: '#435572' }}
+            >
+              Par les <span style={{ color: '#8E9FB9' }}>kinés</span><span style={{ fontWeight: 400, fontStyle: 'normal', fontFamily: 'Georgia, serif', fontSize: '1.5em', lineHeight: 0 }}>,</span><br />
+              pour les <span style={{ position: 'relative', display: 'inline-block', color: '#435572' }}>
+                patient
+                <img
+                  src="/images/Frame 2147224526.png"
+                  alt="Decoration"
+                  style={{ position: 'absolute', top: '20px', left: '100%', marginLeft: '8px', width: '35px', height: '36.05px' }}
+                />
+              </span>
             </h1>
-            
-            <p className="text-base md:text-lg text-gray-600 mb-8 max-w-xl mx-auto lg:mx-0">
-              Centres de kinésithérapie avec des kinésithérapeutes (MKDE) et enseignants en 
-              activité physique adaptée (EAPA), inspirés par vous pour des soins qui vous ressemblent.
+           
+            <p
+              className="hero-subtitle mb-8"
+            >
+              Centres de kinésithérapie avec des kinésithérapeutes (MKDE) et enseignants en activité physique adaptée (EAPA),<br />
+              inspirés par vous pour des soins qui vous ressemblent.
             </p>
-
-            <div className="flex flex-col sm:flex-row gap-4 justify-center lg:justify-start">
+            <div className="flex flex-col sm:flex-row gap-4 justify-center lg:justify-start mt-6">
               <button
                 onClick={() => setIsPatientModalOpen(true)}
-                className="inline-flex items-center justify-center gap-2 bg-[#a8c5d8] hover:bg-[#8fb5cc] text-kinee-navy px-8 py-4 rounded-full font-medium transition-all duration-300 shadow-sm"
+                style={{
+                  position: 'relative',
+                  overflow: 'hidden',
+                  background: '#94AFB6',
+                  color: '#fff',
+                  width: '244px',
+                  height: '50px',
+                  borderRadius: '24px',
+                  fontWeight: 600,
+                  fontSize: '1rem',
+                  boxShadow: '0 2px 8px rgba(67,85,114,0.08)',
+                  borderTop: '1px solid #182232',
+                  borderBottom: '3px solid #182232',
+                  borderLeft: '2px solid #182232',
+                  borderRight: '2px solid #182232',
+                  fontFamily: 'Schibsted Grotesk, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial',
+                }}
+                className="transition-all duration-300 shadow-md hover:shadow-lg"
               >
-                Je suis patient
+                <span
+                  style={{
+                    position: 'absolute',
+                    inset: 0,
+                    borderRadius: '24px',
+                    backgroundImage: "url(\"data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='300' height='300'%3E%3Cfilter id='noise'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='4' stitchTiles='stitch'/%3E%3CfeColorMatrix type='saturate' values='0'/%3E%3C/filter%3E%3Crect width='300' height='300' filter='url(%23noise)' opacity='1'/%3E%3C/svg%3E\")",
+                    opacity: 0.12,
+                    pointerEvents: 'none',
+                  }}
+                />
+                <span style={{ position: 'relative' }}>Je suis patient</span>
               </button>
-              
               <button
                 onClick={() => setIsPraticienModalOpen(true)}
-                className="inline-flex items-center justify-center gap-2 bg-kinee-navy text-white px-8 py-4 rounded-full font-medium hover:bg-[#152d47] transition-all duration-300 shadow-sm relative z-20"
+                style={{
+                  position: 'relative',
+                  overflow: 'hidden',
+                  background: '#435572',
+                  color: '#fff',
+                  width: '186px',
+                  height: '48px',
+                  borderRadius: '24px',
+                  fontWeight: 600,
+                  fontSize: '1rem',
+                  boxShadow: '0 2px 8px rgba(67,85,114,0.08)',
+                  borderTop: '1px solid #182232',
+                  borderBottom: '3px solid #182232',
+                  borderLeft: '2px solid #182232',
+                  borderRight: '2px solid #182232',
+                  fontFamily: 'Schibsted Grotesk, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial',
+                }}
+                className="transition-all duration-300 shadow-md hover:shadow-lg"
               >
-                Je suis praticien
+                <span
+                  style={{
+                    position: 'absolute',
+                    inset: 0,
+                    borderRadius: '24px',
+                    backgroundImage: "url(\"data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='300' height='300'%3E%3Cfilter id='noise'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='4' stitchTiles='stitch'/%3E%3CfeColorMatrix type='saturate' values='0'/%3E%3C/filter%3E%3Crect width='300' height='300' filter='url(%23noise)' opacity='1'/%3E%3C/svg%3E\")",
+                    opacity: 0.12,
+                    pointerEvents: 'none',
+                  }}
+                />
+                <span style={{ position: 'relative' }}>Je suis praticien</span>
               </button>
             </div>
           </motion.div>
@@ -61,13 +125,15 @@ const Hero = () => {
             initial={{ opacity: 0, x: 30 }}
             animate={{ opacity: 1, x: 0 }}
             transition={{ duration: 0.6, delay: 0.2 }}
-            className="relative flex justify-center lg:justify-end"
+            className="relative flex justify-end items-start"
           >
-            <img 
-              src="/images/9b73cf06976fb85fba93b31f601a1ded85bf94d2.png" 
+            <img
+              src="/images/9b73cf06976fb85fba93b31f601a1ded85bf94d2.png"
               alt="Kinésithérapeutes professionnels"
-              className="w-[170%] max-w-none h-auto object-contain relative z-10"
+              className="w-[200%] max-w-none h-auto object-contain object-top relative"
+              style={{ zIndex: 10, marginLeft: '550px' }}
             />
+            {/* Decorative icon placed absolutely above the patient image */}
           </motion.div>
         </div>
       </div>

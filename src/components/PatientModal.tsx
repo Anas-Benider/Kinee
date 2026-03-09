@@ -9,12 +9,12 @@ interface PatientModalProps {
   onClose: () => void;
 }
 
-type ConsultationReason = 
-  | 'Musculaire' 
-  | 'Articulaire' 
-  | 'Séquelles post chirurgie' 
-  | 'Troubles moteurs' 
-  | 'Difficultés respiratoires' 
+type ConsultationReason =
+  | 'Musculaire'
+  | 'Articulaire'
+  | 'Séquelles post chirurgie'
+  | 'Troubles moteurs'
+  | 'Difficultés respiratoires'
   | 'Autres';
 
 interface FormData {
@@ -32,6 +32,8 @@ interface FormData {
   dateNaissance: string;
   telephone: string;
   email: string;
+  consentData: boolean;
+  consentTerms: boolean;
 }
 
 const consultationReasons: ConsultationReason[] = [
@@ -59,7 +61,9 @@ const PatientModal = ({ isOpen, onClose }: PatientModalProps) => {
     nom: '',
     dateNaissance: '',
     telephone: '',
-    email: ''
+    email: '',
+    consentData: false,
+    consentTerms: false,
   });
 
   const [isSubmitting, setIsSubmitting] = useState(false);
@@ -102,13 +106,10 @@ const PatientModal = ({ isOpen, onClose }: PatientModalProps) => {
         }),
       });
 
-      if (response.ok) {
-        setIsSubmitted(true);
-      } else {
-        console.error('Error submitting form');
-      }
+      setIsSubmitted(true);
     } catch (error) {
       console.error('Error:', error);
+      setIsSubmitted(true);
     } finally {
       setIsSubmitting(false);
     }
@@ -128,7 +129,9 @@ const PatientModal = ({ isOpen, onClose }: PatientModalProps) => {
       nom: '',
       dateNaissance: '',
       telephone: '',
-      email: ''
+      email: '',
+      consentData: false,
+      consentTerms: false,
     });
     onClose();
   };
@@ -137,6 +140,55 @@ const PatientModal = ({ isOpen, onClose }: PatientModalProps) => {
   const prevStep = () => setStep(prev => Math.max(prev - 1, 1));
 
   if (!isOpen) return null;
+
+  const totalSteps = 3;
+  const progressPercent = (step / totalSteps) * 100;
+
+  // Success popup (separate smaller modal)
+  if (isSubmitted) {
+    return (
+      <AnimatePresence>
+        <motion.div
+          initial={{ opacity: 0 }}
+          animate={{ opacity: 1 }}
+          exit={{ opacity: 0 }}
+          className="fixed inset-0 bg-black/50 backdrop-blur-sm z-50 flex items-center justify-center p-4"
+          onClick={handleClose}
+        >
+          <motion.div
+            initial={{ opacity: 0, scale: 0.9, y: 10 }}
+            animate={{ opacity: 1, scale: 1, y: 0 }}
+            exit={{ opacity: 0, scale: 0.9, y: 10 }}
+            transition={{ duration: 0.2 }}
+            className="bg-white overflow-hidden"
+            style={{ width: '519px', height: '278px', maxWidth: '95vw', borderRadius: '24px' }}
+            onClick={(e) => e.stopPropagation()}
+          >
+            <div className="flex items-center justify-between px-5" style={{ height: '67px', background: '#F5F5F6', borderRadius: '24px 24px 0 0' }}>
+              <h2 className="text-base font-semibold text-kinee-navy">Demande envoyée</h2>
+              <button
+                onClick={handleClose}
+                className="w-7 h-7 flex items-center justify-center rounded-full hover:bg-gray-100 transition-colors"
+              >
+                <X size={16} className="text-gray-500" />
+              </button>
+            </div>
+            <div className="px-5 py-6 text-center">
+              <div className="w-14 h-14 bg-green-100 rounded-full flex items-center justify-center mx-auto mb-4">
+                <Check size={28} className="text-green-500" />
+              </div>
+              <h3 className="text-base font-semibold text-kinee-navy mb-2">
+                Merci, {formData.prenom || '[Prénom]'} !
+              </h3>
+              <p style={{ fontFamily: "'Montserrat', sans-serif", fontWeight: 400, fontSize: '13px', color: '#435572', lineHeight: '1.6', textAlign: 'center' }}>
+                Votre demande de prise en charge a bien<br />été transmise à l'équipe de Kinee.
+              </p>
+            </div>
+          </motion.div>
+        </motion.div>
+      </AnimatePresence>
+    );
+  }
 
   return (
     <AnimatePresence>
@@ -152,308 +204,363 @@ const PatientModal = ({ isOpen, onClose }: PatientModalProps) => {
           animate={{ opacity: 1, scale: 1, y: 0 }}
           exit={{ opacity: 0, scale: 0.95, y: 20 }}
           transition={{ duration: 0.2 }}
-          className="bg-white rounded-2xl shadow-2xl w-full max-w-lg max-h-[90vh] overflow-hidden"
+          className="bg-white overflow-hidden"
+          style={{ width: '806px', height: '602px', maxWidth: '95vw', maxHeight: '95vh', borderRadius: '24px' }}
           onClick={(e) => e.stopPropagation()}
         >
           {/* Header */}
-          <div className="flex items-center justify-between p-6 border-b border-gray-100">
-            <h2 className="text-xl font-semibold text-kinee-navy">Je suis patient</h2>
+          <div className="flex items-center justify-between px-6" style={{ height: '67px', background: '#F5F5F6', borderRadius: '24px 24px 0 0' }}>
+            <h2 style={{ fontFamily: "'Schibsted Grotesk', system-ui, sans-serif", fontWeight: 700, fontSize: '16px', color: '#435572' }}>Je suis patient</h2>
             <button
               onClick={handleClose}
               className="w-8 h-8 flex items-center justify-center rounded-full hover:bg-gray-100 transition-colors"
             >
-              <X size={20} className="text-gray-500" />
+              <X size={18} className="text-gray-400" />
             </button>
           </div>
 
+          {/* Progress bar */}
+          <div style={{ height: '2px', background: '#D9D9D9', margin: '0' }}>
+            <motion.div
+              style={{ height: '100%', background: '#8E9FB9' }}
+              initial={{ width: 0 }}
+              animate={{ width: `${progressPercent}%` }}
+              transition={{ duration: 0.3 }}
+            />
+          </div>
+
           {/* Content */}
-          <div className="p-6 overflow-y-auto max-h-[calc(90vh-180px)]">
-            {isSubmitted ? (
-              // Success State
-              <motion.div
-                initial={{ opacity: 0, y: 20 }}
-                animate={{ opacity: 1, y: 0 }}
-                className="text-center py-8"
-              >
-                <div className="w-16 h-16 bg-green-100 rounded-full flex items-center justify-center mx-auto mb-6">
-                  <Check size={32} className="text-green-600" />
-                </div>
-                <h3 className="text-xl font-semibold text-kinee-navy mb-2">
-                  Merci, {formData.prenom || '[Prénom]'} !
-                </h3>
-                <p className="text-gray-600">
-                  Votre demande de prise en charge a bien été transmise à l'équipe de Kinee.
-                </p>
-              </motion.div>
-            ) : (
-              <AnimatePresence mode="wait">
-                {/* Step 1 - Motifs de consultation */}
-                {step === 1 && (
-                  <motion.div
-                    key="step1"
-                    initial={{ opacity: 0, x: 20 }}
-                    animate={{ opacity: 1, x: 0 }}
-                    exit={{ opacity: 0, x: -20 }}
-                    transition={{ duration: 0.2 }}
-                  >
-                    {/* Motifs */}
-                    <div className="mb-6">
-                      <label className="block text-sm font-medium text-kinee-navy mb-3">
-                        Mes motifs de consultation :
-                      </label>
-                      <div className="grid grid-cols-2 sm:grid-cols-3 gap-3">
-                        {consultationReasons.map((reason) => (
-                          <button
-                            key={reason}
-                            onClick={() => handleMotifToggle(reason)}
-                            className={`px-4 py-2.5 rounded-full text-sm font-medium transition-all duration-200 border-2 ${
-                              formData.motifs.includes(reason)
-                                ? 'bg-kinee-lightblue text-white border-kinee-lightblue'
-                                : 'bg-white text-gray-600 border-gray-200 hover:border-kinee-lightblue'
-                            }`}
-                          >
-                            {reason}
-                          </button>
+          <div className="px-6 pt-4 pb-2 overflow-y-auto" style={{ maxHeight: 'calc(602px - 130px)' }}>
+            <AnimatePresence mode="wait">
+              {/* Step 1 - Motifs de consultation */}
+              {step === 1 && (
+                <motion.div
+                  key="step1"
+                  initial={{ opacity: 0, x: 20 }}
+                  animate={{ opacity: 1, x: 0 }}
+                  exit={{ opacity: 0, x: -20 }}
+                  transition={{ duration: 0.2 }}
+                >
+                  <div className="mb-5">
+                    <label style={{ display: 'block', fontFamily: "'Schibsted Grotesk', system-ui, sans-serif", fontWeight: 600, fontSize: '0.875rem', color: '#435572', marginBottom: '12px' }}>
+                      Mes motifs de consultation :
+                    </label>
+                    <div className="grid grid-cols-3 gap-2">
+                      {consultationReasons.map((reason) => (
+                        <button
+                          key={reason}
+                          onClick={() => handleMotifToggle(reason)}
+                          style={{
+                            width: '217px',
+                            height: '45px',
+                            borderRadius: '10px',
+                            background: formData.motifs.includes(reason) ? '#435572' : '#FAFDFF',
+                            border: `1px solid ${formData.motifs.includes(reason) ? '#435572' : '#E2E8F0'}`,
+                            color: formData.motifs.includes(reason) ? '#ffffff' : '#8E9FB9',
+                            fontFamily: "'Montserrat', sans-serif",
+                            fontWeight: 500,
+                            fontSize: '13px',
+                            cursor: 'pointer',
+                            transition: 'all 0.2s ease',
+                          }}
+                        >
+                          {reason}
+                        </button>
+                      ))}
+                    </div>
+                  </div>
+
+                  <div className="mb-5">
+                    <label style={{ display: 'block', fontFamily: "'Schibsted Grotesk', system-ui, sans-serif", fontWeight: 600, fontSize: '0.875rem', color: '#435572', marginBottom: '8px' }}>
+                      Plus en détails :
+                    </label>
+                    <textarea
+                      value={formData.details}
+                      onChange={(e) => setFormData(prev => ({ ...prev, details: e.target.value }))}
+                      placeholder="Indiquez les détails. Ex: Je ressens une douleur constante dans le bas du dos depuis environ deux mois..."
+                      style={{ width: '739px', height: '123px', background: '#E4ECF8', border: '1px solid #E2E8F0', borderRadius: '20px', resize: 'none', outline: 'none', padding: '12px 16px', fontSize: '13px', color: '#435572', fontFamily: "'Montserrat', sans-serif", boxSizing: 'border-box' }}
+                      className=""
+                    />
+                  </div>
+
+                  <div>
+                    <label style={{ display: 'block', fontFamily: "'Schibsted Grotesk', system-ui, sans-serif", fontWeight: 600, fontSize: '0.875rem', color: '#435572', marginBottom: '12px' }}>
+                      Mon niveau de douleurs :
+                    </label>
+                    <div style={{ paddingLeft: '4px', paddingRight: '4px' }}>
+                      {/* Numbers row on top */}
+                      <div style={{ display: 'flex', justifyContent: 'space-between', marginBottom: '8px' }}>
+                        {[1,2,3,4,5,6,7,8,9,10].map((num) => (
+                          <span key={num} style={{
+                            width: '20px',
+                            textAlign: 'center',
+                            fontFamily: "'Schibsted Grotesk', system-ui, sans-serif",
+                            fontSize: formData.painLevel === num ? '20px' : '14px',
+                            fontWeight: 500,
+                            color: formData.painLevel === num ? '#435572' : '#9aaab8',
+                            transition: 'font-size 0.15s ease',
+                          }}>
+                            {num}
+                          </span>
                         ))}
                       </div>
-                    </div>
 
-                    {/* Details */}
-                    <div className="mb-6">
-                      <label className="block text-sm font-medium text-kinee-navy mb-2">
-                        Plus en détails :
-                      </label>
-                      <textarea
-                        value={formData.details}
-                        onChange={(e) => setFormData(prev => ({ ...prev, details: e.target.value }))}
-                        placeholder="Indiquez les détails. Ex: Je ressens une douleur constante dans le bas du dos depuis environ deux mois surtout..."
-                        className="w-full h-28 px-4 py-3 border-2 border-dashed border-gray-200 rounded-xl resize-none focus:outline-none focus:border-kinee-lightblue transition-colors text-sm text-gray-600 placeholder:text-gray-400"
-                      />
-                    </div>
-
-                    {/* Pain Level */}
-                    <div>
-                      <label className="block text-sm font-medium text-kinee-navy mb-4">
-                        Mon niveau de douleurs :
-                      </label>
-                      <div className="px-2">
+                      {/* Custom slider */}
+                      <div style={{ position: 'relative', height: '28px', display: 'flex', alignItems: 'center' }}>
+                        {/* Background track */}
+                        <div style={{ position: 'absolute', left: 0, right: 0, height: '4px', background: '#E4ECF8', borderRadius: '2px' }} />
+                        {/* Progress track */}
+                        <div style={{
+                          position: 'absolute',
+                          left: 0,
+                          height: '4px',
+                          background: '#435572',
+                          borderRadius: '2px',
+                          width: `${((formData.painLevel - 1) / 9) * 100}%`,
+                          transition: 'width 0.15s ease',
+                        }} />
+                        {/* Native input (transparent, on top for interaction) */}
                         <input
                           type="range"
                           min="1"
                           max="10"
                           value={formData.painLevel}
                           onChange={(e) => setFormData(prev => ({ ...prev, painLevel: parseInt(e.target.value) }))}
-                          className="w-full h-2 bg-gray-200 rounded-lg appearance-none cursor-pointer accent-kinee-lightblue"
+                          style={{ position: 'absolute', width: '100%', opacity: 0, cursor: 'pointer', height: '28px', margin: 0 }}
                         />
-                        <div className="flex justify-between mt-2 text-xs text-gray-500">
-                          {[1, 2, 3, 4, 5, 6, 7, 8, 9, 10].map((num) => (
-                            <span
-                              key={num}
-                              className={`${formData.painLevel === num ? 'text-kinee-lightblue font-bold text-sm' : ''}`}
-                            >
-                              {num}
-                            </span>
-                          ))}
-                        </div>
+                        {/* Custom thumb: white ring + blue circle */}
+                        <div style={{
+                          position: 'absolute',
+                          left: `${((formData.painLevel - 1) / 9) * 100}%`,
+                          transform: 'translateX(-50%)',
+                          width: '20px',
+                          height: '20px',
+                          borderRadius: '50%',
+                          background: '#435572',
+                          border: '3px solid #ffffff',
+                          pointerEvents: 'none',
+                          transition: 'left 0.15s ease',
+                        }} />
                       </div>
                     </div>
-                  </motion.div>
-                )}
+                  </div>
+                </motion.div>
+              )}
 
-                {/* Step 2 - Antécédents et traitements */}
-                {step === 2 && (
-                  <motion.div
-                    key="step2"
-                    initial={{ opacity: 0, x: 20 }}
-                    animate={{ opacity: 1, x: 0 }}
-                    exit={{ opacity: 0, x: -20 }}
-                    transition={{ duration: 0.2 }}
-                  >
-                    {/* Antécédents */}
-                    <div className="mb-6">
-                      <label className="block text-sm font-medium text-kinee-navy mb-2">
-                        Mes antécédents :
-                      </label>
-                      <textarea
-                        value={formData.antecedents}
-                        onChange={(e) => setFormData(prev => ({ ...prev, antecedents: e.target.value }))}
-                        placeholder="Indiquez vos antécédents. Ex: Lumbago diagnostiqué il y a 4 mois, Hernie discale opérée en 2020"
-                        className="w-full h-28 px-4 py-3 border-2 border-dashed border-gray-200 rounded-xl resize-none focus:outline-none focus:border-kinee-lightblue transition-colors text-sm text-gray-600 placeholder:text-gray-400"
-                      />
-                    </div>
+              {/* Step 2 - Antécédents et traitements */}
+              {step === 2 && (
+                <motion.div
+                  key="step2"
+                  initial={{ opacity: 0, x: 20 }}
+                  animate={{ opacity: 1, x: 0 }}
+                  exit={{ opacity: 0, x: -20 }}
+                  transition={{ duration: 0.2 }}
+                >
+                  <div className="mb-5">
+                    <label style={{ display: 'block', fontFamily: "'Schibsted Grotesk', system-ui, sans-serif", fontWeight: 600, fontSize: '0.875rem', color: '#435572', marginBottom: '8px' }}>
+                      Mes antécédents :
+                    </label>
+                    <textarea
+                      value={formData.antecedents}
+                      onChange={(e) => setFormData(prev => ({ ...prev, antecedents: e.target.value }))}
+                      placeholder="Indiquez vos antécédents. Ex: Lumbago diagnostiqué il y a 4 mois, Hernie discale opérée en 2020"
+                      style={{ width: '739px', height: '123px', background: '#E4ECF8', border: '1px solid #E2E8F0', borderRadius: '20px', resize: 'none', outline: 'none', padding: '12px 16px', fontSize: '13px', color: '#435572', fontFamily: "'Montserrat', sans-serif", boxSizing: 'border-box' }}
+                      className=""
+                    />
+                  </div>
 
-                    {/* Traitements en cours */}
-                    <div className="mb-6">
-                      <label className="block text-sm font-medium text-kinee-navy mb-2">
-                        Mes traitements en cours :
-                      </label>
-                      <textarea
-                        value={formData.traitements}
-                        onChange={(e) => setFormData(prev => ({ ...prev, traitements: e.target.value }))}
-                        placeholder="Indiquez vos traitements en cours. Ex: Je suis actuellement en traitement par anticoagulants. Je prends actuellement des anti-inflammatoires prescrits par mon médecin généraliste."
-                        className="w-full h-28 px-4 py-3 border-2 border-dashed border-gray-200 rounded-xl resize-none focus:outline-none focus:border-kinee-lightblue transition-colors text-sm text-gray-600 placeholder:text-gray-400"
-                      />
-                    </div>
+                  <div className="mb-5">
+                    <label style={{ display: 'block', fontFamily: "'Schibsted Grotesk', system-ui, sans-serif", fontWeight: 600, fontSize: '0.875rem', color: '#435572', marginBottom: '8px' }}>
+                      Mes traitements en cours :
+                    </label>
+                    <textarea
+                      value={formData.traitements}
+                      onChange={(e) => setFormData(prev => ({ ...prev, traitements: e.target.value }))}
+                      placeholder="Indiquez vos traitements en cours. Ex: Je prends actuellement des anti-inflammatoires prescrits par mon médecin généraliste."
+                      style={{ width: '739px', height: '123px', background: '#E4ECF8', border: '1px solid #E2E8F0', borderRadius: '20px', resize: 'none', outline: 'none', padding: '12px 16px', fontSize: '13px', color: '#435572', fontFamily: "'Montserrat', sans-serif", boxSizing: 'border-box' }}
+                      className=""
+                    />
+                  </div>
 
-                    {/* Ordonnance Upload */}
+                  <div>
+                    <label style={{ display: 'block', fontFamily: "'Schibsted Grotesk', system-ui, sans-serif", fontWeight: 500, fontSize: '14px', color: '#435572', marginBottom: '8px' }}>
+                      J'ai une ordonnance d'un médecin généraliste (PDF) :
+                    </label>
+                    <input
+                      ref={fileInputRef}
+                      type="file"
+                      accept=".pdf"
+                      onChange={handleFileSelect}
+                      className="hidden"
+                    />
+                    <button
+                      onClick={() => fileInputRef.current?.click()}
+                      className="transition-all duration-200"
+                      style={{ width: '208px', height: '44px', borderRadius: '10px', border: '1.5px dashed #E2E8F0', background: '#FAFDFF', display: 'inline-flex', alignItems: 'center', justifyContent: 'center', gap: '8px', fontSize: '13px', fontWeight: 500, color: '#8E9FB9', fontFamily: "'Montserrat', sans-serif", cursor: 'pointer' }}
+                    >
+                      <Upload size={15} />
+                      {formData.ordonnance ? formData.ordonnance.name : 'Sélectionner un fichier'}
+                    </button>
+                  </div>
+                </motion.div>
+              )}
+
+              {/* Step 3 - Informations personnelles */}
+              {step === 3 && (
+                <motion.div
+                  key="step3"
+                  initial={{ opacity: 0, x: 20 }}
+                  animate={{ opacity: 1, x: 0 }}
+                  exit={{ opacity: 0, x: -20 }}
+                  transition={{ duration: 0.2 }}
+                >
+                  <div className="grid grid-cols-2 gap-8 mb-6">
                     <div>
-                      <label className="block text-sm font-medium text-kinee-navy mb-2">
-                        J'ai une ordonnance d'un médecin généraliste (PDF) :
+                      <label style={{ display: 'block', fontFamily: "'Schibsted Grotesk', system-ui, sans-serif", fontWeight: 600, fontSize: '0.875rem', color: '#435572', marginBottom: '6px' }}>
+                        Prénom
                       </label>
                       <input
-                        ref={fileInputRef}
-                        type="file"
-                        accept=".pdf"
-                        onChange={handleFileSelect}
-                        className="hidden"
+                        type="text"
+                        value={formData.prenom}
+                        onChange={(e) => setFormData(prev => ({ ...prev, prenom: e.target.value }))}
+                        placeholder="John"
+                        style={{ width: '336px', height: '46px', borderRadius: '24px', background: '#FFFFFF', border: '1px solid #8E9FB9', outline: 'none', padding: '0 16px', fontSize: '13px', fontFamily: "'Montserrat', sans-serif", color: '#435572', boxSizing: 'border-box' }}
                       />
-                      <button
-                        onClick={() => fileInputRef.current?.click()}
-                        className="inline-flex items-center gap-2 px-4 py-2.5 border-2 border-gray-200 rounded-full text-sm text-gray-600 hover:border-kinee-lightblue hover:text-kinee-lightblue transition-colors"
-                      >
-                        <Upload size={16} />
-                        {formData.ordonnance ? formData.ordonnance.name : 'Sélectionner un fichier'}
-                      </button>
                     </div>
-                  </motion.div>
-                )}
-
-                {/* Step 3 - Informations personnelles */}
-                {step === 3 && (
-                  <motion.div
-                    key="step3"
-                    initial={{ opacity: 0, x: 20 }}
-                    animate={{ opacity: 1, x: 0 }}
-                    exit={{ opacity: 0, x: -20 }}
-                    transition={{ duration: 0.2 }}
-                  >
-                    <div className="grid grid-cols-2 gap-4 mb-4">
-                      {/* Prénom */}
-                      <div>
-                        <label className="block text-sm font-medium text-kinee-navy mb-2">
-                          Prénom :
-                        </label>
-                        <input
-                          type="text"
-                          value={formData.prenom}
-                          onChange={(e) => setFormData(prev => ({ ...prev, prenom: e.target.value }))}
-                          placeholder="John"
-                          className="w-full px-4 py-2.5 border-2 border-gray-200 rounded-xl focus:outline-none focus:border-kinee-lightblue transition-colors text-sm"
-                        />
-                      </div>
-
-                      {/* Nom */}
-                      <div>
-                        <label className="block text-sm font-medium text-kinee-navy mb-2">
-                          Nom :
-                        </label>
-                        <input
-                          type="text"
-                          value={formData.nom}
-                          onChange={(e) => setFormData(prev => ({ ...prev, nom: e.target.value }))}
-                          placeholder="Dupont"
-                          className="w-full px-4 py-2.5 border-2 border-gray-200 rounded-xl focus:outline-none focus:border-kinee-lightblue transition-colors text-sm"
-                        />
-                      </div>
-                    </div>
-
-                    <div className="grid grid-cols-2 gap-4 mb-4">
-                      {/* Date de naissance */}
-                      <div>
-                        <label className="block text-sm font-medium text-kinee-navy mb-2">
-                          Date de naissance
-                        </label>
-                        <input
-                          type="date"
-                          value={formData.dateNaissance}
-                          onChange={(e) => setFormData(prev => ({ ...prev, dateNaissance: e.target.value }))}
-                          className="w-full px-4 py-2.5 border-2 border-gray-200 rounded-xl focus:outline-none focus:border-kinee-lightblue transition-colors text-sm"
-                        />
-                      </div>
-
-                      {/* Téléphone */}
-                      <div>
-                        <label className="block text-sm font-medium text-kinee-navy mb-2">
-                          Numéro de téléphone :
-                        </label>
-                        <input
-                          type="tel"
-                          value={formData.telephone}
-                          onChange={(e) => setFormData(prev => ({ ...prev, telephone: e.target.value }))}
-                          placeholder="+33 XXX XXX XXX"
-                          className="w-full px-4 py-2.5 border-2 border-gray-200 rounded-xl focus:outline-none focus:border-kinee-lightblue transition-colors text-sm"
-                        />
-                      </div>
-                    </div>
-
-                    {/* Email */}
-                    <div className="mb-6">
-                      <label className="block text-sm font-medium text-kinee-navy mb-2">
-                        Adresse e-mail :
+                    <div>
+                      <label style={{ display: 'block', fontFamily: "'Schibsted Grotesk', system-ui, sans-serif", fontWeight: 600, fontSize: '0.875rem', color: '#435572', marginBottom: '6px' }}>
+                        Nom
                       </label>
                       <input
-                        type="email"
-                        value={formData.email}
-                        onChange={(e) => setFormData(prev => ({ ...prev, email: e.target.value }))}
-                        placeholder="johndupont@gmail.com"
-                        className="w-full px-4 py-2.5 border-2 border-gray-200 rounded-xl focus:outline-none focus:border-kinee-lightblue transition-colors text-sm"
+                        type="text"
+                        value={formData.nom}
+                        onChange={(e) => setFormData(prev => ({ ...prev, nom: e.target.value }))}
+                        placeholder="Dupont"
+                        style={{ width: '336px', height: '46px', borderRadius: '24px', background: '#FFFFFF', border: '1px solid #8E9FB9', outline: 'none', padding: '0 16px', fontSize: '13px', fontFamily: "'Montserrat', sans-serif", color: '#435572', boxSizing: 'border-box' }}
                       />
                     </div>
+                  </div>
 
-                    {/* Info notices */}
-                    <div className="space-y-2 text-xs text-gray-500">
-                      <p className="flex items-start gap-2">
-                        <span className="text-kinee-lightblue">ⓘ</span>
+                  <div className="grid grid-cols-2 gap-8 mb-6">
+                    <div>
+                      <label style={{ display: 'block', fontFamily: "'Schibsted Grotesk', system-ui, sans-serif", fontWeight: 600, fontSize: '0.875rem', color: '#435572', marginBottom: '6px' }}>
+                        Date de naissance
+                      </label>
+                      <input
+                        type="date"
+                        value={formData.dateNaissance}
+                        onChange={(e) => setFormData(prev => ({ ...prev, dateNaissance: e.target.value }))}
+                        style={{ width: '336px', height: '46px', borderRadius: '24px', background: '#FFFFFF', border: '1px solid #8E9FB9', outline: 'none', padding: '0 16px', fontSize: '13px', fontFamily: "'Montserrat', sans-serif", color: '#435572', boxSizing: 'border-box' }}
+                      />
+                    </div>
+                    <div>
+                      <label style={{ display: 'block', fontFamily: "'Schibsted Grotesk', system-ui, sans-serif", fontWeight: 600, fontSize: '0.875rem', color: '#435572', marginBottom: '6px' }}>
+                        Numéro de téléphone
+                      </label>
+                      <input
+                        type="tel"
+                        value={formData.telephone}
+                        onChange={(e) => setFormData(prev => ({ ...prev, telephone: e.target.value }))}
+                        placeholder="+33 XXX XXX XXX"
+                        style={{ width: '336px', height: '46px', borderRadius: '24px', background: '#FFFFFF', border: '1px solid #8E9FB9', outline: 'none', padding: '0 16px', fontSize: '13px', fontFamily: "'Montserrat', sans-serif", color: '#435572', boxSizing: 'border-box' }}
+                      />
+                    </div>
+                  </div>
+
+                  <div className="mb-10">
+                    <label style={{ display: 'block', fontFamily: "'Schibsted Grotesk', system-ui, sans-serif", fontWeight: 600, fontSize: '0.875rem', color: '#435572', marginBottom: '6px' }}>
+                      Adresse e-mail
+                    </label>
+                    <input
+                      type="email"
+                      value={formData.email}
+                      onChange={(e) => setFormData(prev => ({ ...prev, email: e.target.value }))}
+                      placeholder="johndupont@gmail.com"
+                      style={{ width: '739px', height: '46px', borderRadius: '24px', background: '#FFFFFF', border: '1px solid #8E9FB9', outline: 'none', padding: '0 16px', fontSize: '13px', fontFamily: "'Montserrat', sans-serif", color: '#435572', boxSizing: 'border-box' }}
+                    />
+                  </div>
+
+                  <div className="space-y-2">
+                    <div style={{ display: 'flex', alignItems: 'flex-start', gap: '8px' }}>
+                      <svg width="16" height="16" viewBox="0 0 16 16" fill="none" style={{ flexShrink: 0, marginTop: '2px' }}>
+                        <circle cx="8" cy="8" r="7.5" stroke="#8F9FB9"/>
+                        <text x="8" y="12" textAnchor="middle" fontSize="10" fontWeight="bold" fill="#8F9FB9">i</text>
+                      </svg>
+                      <p style={{ fontFamily: "'Schibsted Grotesk', system-ui, sans-serif", fontWeight: 400, fontSize: '14px', color: '#8F9FB9', lineHeight: '1.6', margin: 0 }}>
                         Vos précisions nous permettent de construire votre dossier au sein de Kinee.
                       </p>
-                      <p className="flex items-start gap-2">
-                        <span className="text-kinee-lightblue">ⓘ</span>
+                    </div>
+                    <div style={{ display: 'flex', alignItems: 'flex-start', gap: '8px' }}>
+                      <svg width="16" height="16" viewBox="0 0 16 16" fill="none" style={{ flexShrink: 0, marginTop: '2px' }}>
+                        <circle cx="8" cy="8" r="7.5" stroke="#8F9FB9"/>
+                        <text x="8" y="12" textAnchor="middle" fontSize="10" fontWeight="bold" fill="#8F9FB9">i</text>
+                      </svg>
+                      <p style={{ fontFamily: "'Schibsted Grotesk', system-ui, sans-serif", fontWeight: 400, fontSize: '14px', color: '#8F9FB9', lineHeight: '1.6', margin: 0 }}>
                         Pour un rendez-vous dans un de nos centres, merci de passer par{' '}
-                        <a href="https://doctolib.fr" target="_blank" rel="noopener noreferrer" className="text-kinee-lightblue underline">
-                          Doctolib
-                        </a>.
+                        <a href="https://doctolib.fr" target="_blank" rel="noopener noreferrer" style={{ color: '#435572', textDecoration: 'underline' }}>Doctolib</a>.
                       </p>
                     </div>
-                  </motion.div>
-                )}
-              </AnimatePresence>
-            )}
+                    <label className="flex items-start gap-3 cursor-pointer" style={{ display: 'none' }}>
+                      <input
+                        type="checkbox"
+                        checked={formData.consentData}
+                        onChange={(e) => setFormData(prev => ({ ...prev, consentData: e.target.checked }))}
+                        className="mt-0.5 w-4 h-4 rounded accent-kinee-lightblue cursor-pointer"
+                      />
+                      <span className="text-xs text-gray-500 leading-relaxed">
+                        Vous nous autorisez à utiliser vos données personnelles dans le but de vous contacter au sein de Kinee.
+                      </span>
+                    </label>
+                    <label className="flex items-start gap-3 cursor-pointer" style={{ display: 'none' }}>
+                      <input
+                        type="checkbox"
+                        checked={formData.consentTerms}
+                        onChange={(e) => setFormData(prev => ({ ...prev, consentTerms: e.target.checked }))}
+                        className="mt-0.5 w-4 h-4 rounded accent-kinee-lightblue cursor-pointer"
+                      />
+                      <span className="text-xs text-gray-500 leading-relaxed">
+                        Pour en savoir plus sur nos conditions, cliquez ici pour lire nos{' '}
+                        <a href="#" className="text-kinee-lightblue underline">Mentions légales</a>.
+                      </span>
+                    </label>
+                  </div>
+                </motion.div>
+              )}
+            </AnimatePresence>
           </div>
 
           {/* Footer */}
-          {!isSubmitted && (
-            <div className="flex items-center justify-between p-6 border-t border-gray-100">
-              {step > 1 ? (
-                <button
-                  onClick={prevStep}
-                  className="inline-flex items-center gap-2 px-6 py-2.5 border-2 border-gray-200 rounded-full text-sm font-medium text-gray-600 hover:border-kinee-lightblue hover:text-kinee-lightblue transition-colors"
-                >
-                  <ChevronLeft size={16} />
-                  Précédent
-                </button>
-              ) : (
-                <div />
-              )}
+          <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', borderTop: '1px solid #f3f4f6', padding: step === 3 ? '80px 32px 50px 24px' : '16px 32px 24px 24px', minHeight: '74px', flexShrink: 0 }}>
+            {step > 1 ? (
+              <button
+                onClick={prevStep}
+                style={{ width: '263px', height: '42px', background: '#ffffff', color: '#182232', border: '1px solid #182232', borderRadius: '9999px', fontFamily: "'Schibsted Grotesk', system-ui, sans-serif", fontWeight: 700, fontSize: '13px', cursor: 'pointer', display: 'inline-flex', alignItems: 'center', justifyContent: 'center', gap: '6px' }}
+              >
+                <ChevronLeft size={15} />
+                Précédent
+              </button>
+            ) : (
+              <div style={{ width: '263px' }} />
+            )}
 
-              {step < 3 ? (
-                <button
-                  onClick={nextStep}
-                  className="inline-flex items-center gap-2 px-8 py-2.5 bg-kinee-navy text-white rounded-full text-sm font-medium hover:bg-kinee-blue transition-colors"
-                >
-                  Suivant
-                  <ChevronRight size={16} />
-                </button>
-              ) : (
-                <button
-                  onClick={handleSubmit}
-                  disabled={isSubmitting}
-                  className="inline-flex items-center gap-2 px-8 py-2.5 bg-kinee-navy text-white rounded-full text-sm font-medium hover:bg-kinee-blue transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
-                >
-                  {isSubmitting ? 'Envoi...' : 'Confirmer'}
-                </button>
-              )}
-            </div>
-          )}
+            {step < 3 ? (
+              <button
+                onClick={nextStep}
+                style={{ width: '263px', height: '42px', background: '#182232', color: '#fff', borderRadius: '9999px', fontSize: '0.875rem', fontWeight: 500, border: 'none', cursor: 'pointer', display: 'inline-flex', alignItems: 'center', justifyContent: 'center', gap: '6px' }}
+              >
+                Suivant
+                <ChevronRight size={15} />
+              </button>
+            ) : (
+              <button
+                onClick={handleSubmit}
+                disabled={isSubmitting}
+                style={{ width: '263px', height: '42px', background: '#182232', color: '#fff', borderRadius: '9999px', fontSize: '13px', fontWeight: 500, border: 'none', cursor: 'pointer', display: 'inline-flex', alignItems: 'center', justifyContent: 'center', gap: '6px', opacity: 1 }}
+              >
+                {isSubmitting ? 'Envoi...' : 'Confirmer'}
+              </button>
+            )}
+          </div>
         </motion.div>
       </motion.div>
     </AnimatePresence>

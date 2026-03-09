@@ -26,7 +26,7 @@ const Specializations = () => {
           whileInView={{ opacity: 1, y: 0 }}
           viewport={{ once: true }}
           transition={{ duration: 0.5 }}
-          className="text-3xl md:text-4xl font-bold text-kinee-navy mb-12"
+          className="text-3xl md:text-4xl font-bold text-kinee-navy mb-12 specializations-title"
         >
           Nos spécialisations, adaptées à vos besoins
         </motion.h2>
@@ -41,10 +41,10 @@ const Specializations = () => {
             className="relative"
           >
             <div className="rounded-3xl overflow-hidden shadow-lg">
-              <img 
-                src="/images/image.png" 
+              <img
+                src="/images/image.png"
                 alt="Kinésithérapeute avec patient"
-                className="w-full h-auto object-cover"
+                style={{ width: '100%', height: '340px', objectFit: 'cover' }}
               />
             </div>
           </motion.div>
@@ -55,46 +55,56 @@ const Specializations = () => {
             whileInView={{ opacity: 1, x: 0 }}
             viewport={{ once: true }}
             transition={{ duration: 0.5 }}
-            className="space-y-6"
+            className="space-y-6 pt-12"
           >
-            <p className="text-gray-600 leading-relaxed">
-              kinee est un ensemble de centres de kinésithérapie offrant des soins de qualité 
+            <p style={{ fontFamily: "'Montserrat', sans-serif", fontWeight: 500, fontSize: '20px', lineHeight: '30px', letterSpacing: '0', color: '#8E9FB9' }}>
+              kinee est un ensemble de centres de kinésithérapie offrant des soins de qualité
               dès l'accueil dans un environnement agréable et bien équipé.
             </p>
-            
-            <p className="text-gray-600 leading-relaxed">
-              Notre engagement comprend un accompagnement bienveillant dès l'accueil, 
-              l'expertise d'une équipe professionnelle, des soins personnalisés adaptés 
-              à vos besoins et votre progression, et des outils performants avec plusieurs 
+
+            <p style={{ fontFamily: "'Montserrat', sans-serif", fontWeight: 500, fontSize: '20px', lineHeight: '30px', letterSpacing: '0', color: '#8E9FB9' }}>
+              Notre engagement comprend un accompagnement bienveillant dès l'accueil,
+              l'expertise d'une équipe professionnelle, des soins personnalisés adaptés
+              à vos besoins et votre progression, et des outils performants avec plusieurs
               plateaux techniques.
             </p>
           </motion.div>
         </div>
 
-        {/* Specializations Tags - Horizontal scroll */}
-        <motion.div
-          initial={{ opacity: 0, y: 20 }}
-          whileInView={{ opacity: 1, y: 0 }}
-          viewport={{ once: true }}
-          transition={{ duration: 0.5, delay: 0.2 }}
-          className="mt-12"
-        >
-          <div className="flex flex-wrap gap-3 justify-center lg:justify-start">
-            {specializations.map((spec, index) => (
-              <motion.button
-                key={spec}
-                initial={{ opacity: 0, scale: 0.9 }}
-                whileInView={{ opacity: 1, scale: 1 }}
-                viewport={{ once: true }}
-                transition={{ duration: 0.3, delay: index * 0.05 }}
-                className="px-6 py-3 rounded-full bg-[#8a9fb4] text-white font-medium text-sm hover:bg-[#7a8fa4] transition-colors"
-              >
-                {spec}
-              </motion.button>
-            ))}
-          </div>
-        </motion.div>
       </div>
+
+      {/* Specializations Tags - full-width horizontal scroll */}
+      <motion.div
+        initial={{ opacity: 0, y: 20 }}
+        whileInView={{ opacity: 1, y: 0 }}
+        viewport={{ once: true }}
+        transition={{ duration: 0.5, delay: 0.2 }}
+        className="mt-12"
+      >
+        <div className="specializations-frame px-16">
+          {specializations.map((spec, index) => (
+            <motion.button
+              key={spec}
+              initial={{ opacity: 0, scale: 0.9 }}
+              whileInView={{ opacity: 1, scale: 1 }}
+              viewport={{ once: true }}
+              transition={{ duration: 0.3, delay: index * 0.05 }}
+              className="spec-tag flex-shrink-0"
+            >
+              <span
+                style={{
+                  position: 'absolute',
+                  inset: 0,
+                  backgroundImage: "url(\"data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='300' height='300'%3E%3Cfilter id='noise'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='4' stitchTiles='stitch'/%3E%3CfeColorMatrix type='saturate' values='0'/%3E%3C/filter%3E%3Crect width='300' height='300' filter='url(%23noise)' opacity='1'/%3E%3C/svg%3E\")",
+                  opacity: 0.1,
+                  pointerEvents: 'none',
+                }}
+              />
+              <span style={{ position: 'relative' }}>{spec}</span>
+            </motion.button>
+          ))}
+        </div>
+      </motion.div>
     </section>
   );
 };
