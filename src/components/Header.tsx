@@ -66,7 +66,6 @@ const Header = () => {
                 className: "ml-10 shadow-[0_2px_8px_rgba(67,85,114,0.2)]",
               })}
             >
-              <span className="pointer-events-none absolute inset-0 opacity-10 [background-image:url('data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 width=%27300%27 height=%27300%27%3E%3Cfilter id=%27noise%27%3E%3CfeTurbulence type=%27fractalNoise%27 baseFrequency=%270.85%27 numOctaves=%274%27 stitchTiles=%27stitch%27/%3E%3CfeColorMatrix type=%27saturate%27 values=%270%27/%3E%3C/filter%3E%3Crect width=%27300%27 height=%27300%27 filter=%27url(%23noise)%27 opacity=%271%27/%3E%3C/svg%3E')]" />
               <span className="relative">Prendre un RDV</span>
             </Link>
           </div>

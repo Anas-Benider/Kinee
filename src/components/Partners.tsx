@@ -6,13 +6,14 @@ import PartenaireModal from "./PartenaireModal";
 import { Button } from "./ui/button";
 
 const partnerLogos = [
-  "697c741b517017c845888ea0_logo_ASA 1.png",
-  "697c741b517017c845888ea3_logo_BTL 1.png",
-  "697c741b517017c845888ea4_logo_Mazet 1.png",
-  "697c741b517017c845888ea6_Doctolib_Logo.png",
-  "697c741b517017c845888ea8_Logo_LPG 2.png",
-  "697c741b517017c845888ea9_Logo_STORMZ 1.png",
-  "697c741b517017c845888eaa_logo_Chattanooga 1.png",
+  // "697c741b517017c845888ea0_logo_ASA 1.png",
+  // "697c741b517017c845888ea3_logo_BTL 1.png",
+  // "697c741b517017c845888ea4_logo_Mazet 1.png",
+  // "697c741b517017c845888ea6_Doctolib_Logo.png",
+  // "697c741b517017c845888ea8_Logo_LPG 2.png",
+  // "697c741b517017c845888ea9_Logo_STORMZ 1.png",
+  // "697c741b517017c845888eaa_logo_Chattanooga 1.png",
+  "full.png",
 ];
 
 const marqueeLogos = [...partnerLogos, ...partnerLogos, ...partnerLogos];
@@ -21,11 +22,8 @@ const Partners = () => {
   const [isPartenaireModalOpen, setIsPartenaireModalOpen] = useState(false);
 
   return (
-    <section
-      id="partenaires"
-      className="bg-[linear-gradient(180deg,#f8f9fb_0%,#ffffff_100%)] py-20"
-    >
-      <div className="max-w-screen-2xl mx-auto px-4 sm:px-6 lg:px-8 text-center">
+    <section id="partenaires" className=" bg-[#f8fbff] py-20 pb-40">
+      <div className="max-w-screen-2xl mx-auto text-center">
         {/* Header */}
         <motion.div
           initial={{ opacity: 0, y: 20 }}
@@ -34,7 +32,7 @@ const Partners = () => {
           transition={{ duration: 0.5 }}
           className="mb-14"
         >
-          <h2 className="mb-4 [font-family:'Schibsted_Grotesk',system-ui,sans-serif] text-[64px] font-bold text-[#435572]">
+          <h2 className="mb-2 [font-family:'Schibsted_Grotesk',system-ui,sans-serif] text-[64px] font-bold text-[#435572]">
             Nos partenaires
           </h2>
           <p className="mx-auto max-w-[1000px] [font-family:'Montserrat',sans-serif] text-[1rem] font-normal leading-[1.6] text-[#8e9fb9]">
@@ -60,7 +58,7 @@ const Partners = () => {
             {marqueeLogos.map((logo, index) => (
               <div
                 key={`${logo}-${index}`}
-                className="flex h-[110px] w-[220px] flex-shrink-0 items-center justify-center rounded-2xl border border-[#dfe6ef] bg-white/90 px-6 shadow-[0_8px_22px_rgba(67,85,114,0.08)]"
+                className="flex h-[110px] w-[1320px] flex-shrink-0 items-center justify-center "
               >
                 <img
                   src={`/partenaires/${logo}`}

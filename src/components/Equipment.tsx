@@ -180,8 +180,8 @@ const Equipment = () => {
 
   const scroll = (direction: "left" | "right") => {
     if (scrollRef.current) {
-      const cardWidth = 701 + 24; // card + gap
-      const scrollAmount = cardWidth * 4; // ~4 cards per page
+      const cardWidth = 681 + 24; // card + gap
+      const scrollAmount = cardWidth * 1; // 1 card per click
       scrollRef.current.scrollBy({
         left: direction === "left" ? -scrollAmount : scrollAmount,
         behavior: "smooth",

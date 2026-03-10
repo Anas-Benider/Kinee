@@ -95,9 +95,8 @@ const Specializations = () => {
           {loopSpecializations.map((spec, index) => (
             <button
               key={`${spec}-${index}`}
-              className="relative inline-flex h-[56px] w-auto flex-shrink-0 items-center justify-center overflow-hidden whitespace-nowrap rounded-[45px] border border-[#8E9FB9] bg-[linear-gradient(90deg,rgba(67,85,114,0.5)_0%,rgba(176,185,188,0.4)_100%)] px-[65px] py-[20px] [font-family:'Montserrat',system-ui,sans-serif] text-[18px] font-semibold leading-5 text-white hover:brightness-95"
+              className="relative inline-flex h-[56px] w-auto flex-shrink-0 items-center justify-center overflow-hidden whitespace-nowrap rounded-[45px] border border-[#8E9FB9] bg-[linear-gradient(90deg,rgba(67,85,114,0.5)_0%,rgba(176,185,188,0.4)_100%)] px-[65px] py-[20px] [font-family:'Montserrat',system-ui,sans-serif] text-[18px] font-semibold leading-5 text-white hover:brightness-95 after:content-[''] after:pointer-events-none after:absolute after:inset-0 after:opacity-10 after:z-[-1] after:[background-image:url('data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 width=%27300%27 height=%27300%27%3E%3Cfilter id=%27noise%27%3E%3CfeTurbulence type=%27fractalNoise%27 baseFrequency=%270.85%27 numOctaves=%274%27 stitchTiles=%27stitch%27/%3E%3CfeColorMatrix type=%27saturate%27 values=%270%27/%3E%3C/filter%3E%3Crect width=%27300%27 height=%27300%27 filter=%27url(%23noise)%27 opacity=%271%27/%3E%3C/svg%3E')]"
             >
-              <span className="pointer-events-none absolute inset-0 opacity-10 [background-image:url('data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 width=%27300%27 height=%27300%27%3E%3Cfilter id=%27noise%27%3E%3CfeTurbulence type=%27fractalNoise%27 baseFrequency=%270.85%27 numOctaves=%274%27 stitchTiles=%27stitch%27/%3E%3CfeColorMatrix type=%27saturate%27 values=%270%27/%3E%3C/filter%3E%3Crect width=%27300%27 height=%27300%27 filter=%27url(%23noise)%27 opacity=%271%27/%3E%3C/svg%3E')]" />
               <span className="relative">{spec}</span>
             </button>
           ))}
