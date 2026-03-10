@@ -1,17 +1,17 @@
-'use client';
+"use client";
 
-import { useState } from 'react';
-import { motion } from 'framer-motion';
-import { 
-  MapPin, 
-  Phone, 
-  Clock, 
-  Accessibility, 
-  Globe, 
-  Bus, 
+import { useState } from "react";
+import { motion } from "framer-motion";
+import {
+  MapPin,
+  Phone,
+  Clock,
+  Accessibility,
+  Globe,
+  Bus,
   Train,
-  ExternalLink
-} from 'lucide-react';
+  ExternalLink,
+} from "lucide-react";
 
 interface Location {
   id: string;
@@ -31,44 +31,58 @@ interface Location {
 
 const locations: Location[] = [
   {
-    id: 'nice',
-    city: 'Nice',
+    id: "nice",
+    city: "Nice",
     addresses: [
-      { main: '34 Boulevard Paul Montel, 06200 Nice', note: 'Entrée accessible' },
-      { main: '36 Boulevard Paul Montel, 06200 Nice', note: 'Rez-de-chaussée' },
+      {
+        main: "34 Boulevard Paul Montel, 06200 Nice",
+        note: "Entrée accessible",
+      },
+      { main: "36 Boulevard Paul Montel, 06200 Nice", note: "Rez-de-chaussée" },
     ],
-    phone: '+33 4 83 66 03 03',
-    hours: '08h00 - 19h30',
-    accessibility: 'Entrée accessible, Rez-de-chaussée',
-    languages: ['Anglais', 'Espagnol', 'Français', 'Polonais', 'Portugais', 'Roumain'],
+    phone: "+33 4 83 66 03 03",
+    hours: "08h00 - 19h30",
+    accessibility: "Entrée accessible, Rez-de-chaussée",
+    languages: [
+      "Anglais",
+      "Espagnol",
+      "Français",
+      "Polonais",
+      "Portugais",
+      "Roumain",
+    ],
     transport: [
-      'Bus - Les terrasses - ligne 11',
-      'Bus - Normandie - ligne 09',
-      'Tramway - Paul Montel - les Moulins - ligne 2'
+      "Bus - Les terrasses - ligne 11",
+      "Bus - Normandie - ligne 09",
+      "Tramway - Paul Montel - les Moulins - ligne 2",
     ],
-    googleMaps: 'https://maps.google.com/?q=34+Boulevard+Paul+Montel+Nice',
-    appleMaps: 'https://maps.apple.com/?q=34+Boulevard+Paul+Montel+Nice'
+    googleMaps: "https://maps.google.com/?q=34+Boulevard+Paul+Montel+Nice",
+    appleMaps: "https://maps.apple.com/?q=34+Boulevard+Paul+Montel+Nice",
   },
   {
-    id: 'carros',
-    city: 'Carros',
+    id: "carros",
+    city: "Carros",
     addresses: [
-      { main: 'Quartier Saint-Pierre, 1038 Route des Plans, 06510 Carros', note: 'Entrée accessible, Rez-de-chaussée' },
+      {
+        main: "Quartier Saint-Pierre, 1038 Route des Plans, 06510 Carros",
+        note: "Entrée accessible, Rez-de-chaussée",
+      },
     ],
-    phone: '+33 4 92 13 20 62',
-    hours: '08h00 - 19h30',
-    accessibility: 'Entrée accessible, Rez-de-chaussée',
-    languages: ['Français'],
+    phone: "+33 4 92 13 20 62",
+    hours: "08h00 - 19h30",
+    accessibility: "Entrée accessible, Rez-de-chaussée",
+    languages: ["Français"],
     transport: [],
-    googleMaps: 'https://maps.google.com/?q=1038+Route+des+Plans+Carros',
-    appleMaps: 'https://maps.apple.com/?q=1038+Route+des+Plans+Carros'
-  }
+    googleMaps: "https://maps.google.com/?q=1038+Route+des+Plans+Carros",
+    appleMaps: "https://maps.apple.com/?q=1038+Route+des+Plans+Carros",
+  },
 ];
 
 const Contact = () => {
-  const [activeLocation, setActiveLocation] = useState<string>('nice');
+  const [activeLocation, setActiveLocation] = useState<string>("nice");
 
-  const currentLocation = locations.find(loc => loc.id === activeLocation) || locations[0];
+  const currentLocation =
+    locations.find((loc) => loc.id === activeLocation) || locations[0];
 
   return (
     <section id="contact" className="py-20 bg-white">
@@ -81,8 +95,10 @@ const Contact = () => {
           transition={{ duration: 0.5 }}
           className="text-center mb-16"
         >
-          <h2 className="section-title">Nous retrouver</h2>
-          <p className="section-subtitle">
+          <h2 className="mb-4 text-3xl font-bold text-[rgb(var(--foreground-rgb))]">
+            Nous retrouver
+          </h2>
+          <p className="mx-auto max-w-[42rem] text-[1.125rem] text-[#4b5563]">
             Retrouvez nos centres de kinésithérapie à Nice et Carros
           </p>
         </motion.div>
@@ -96,8 +112,8 @@ const Contact = () => {
                 onClick={() => setActiveLocation(location.id)}
                 className={`px-8 py-3 rounded-full font-medium transition-all duration-300 ${
                   activeLocation === location.id
-                    ? 'bg-kinee-blue text-white shadow-md'
-                    : 'text-kinee-navy hover:bg-white/50'
+                    ? "bg-kinee-blue text-white shadow-md"
+                    : "text-kinee-navy hover:bg-white/50"
                 }`}
               >
                 {location.city}
@@ -121,7 +137,7 @@ const Contact = () => {
                 <MapPin size={48} className="text-kinee-blue mx-auto mb-4" />
                 <p className="text-kinee-navy font-medium">Carte interactive</p>
                 <p className="text-gray-500 text-sm">{currentLocation.city}</p>
-                
+
                 {/* Map buttons */}
                 <div className="flex gap-4 mt-6 justify-center">
                   <a
@@ -174,9 +190,13 @@ const Contact = () => {
                   <div className="w-10 h-10 bg-kinee-blue/10 rounded-full flex items-center justify-center">
                     <Clock size={20} className="text-kinee-blue" />
                   </div>
-                  <h3 className="font-bold text-kinee-navy text-sm">Horaires</h3>
+                  <h3 className="font-bold text-kinee-navy text-sm">
+                    Horaires
+                  </h3>
                 </div>
-                <p className="text-gray-700 font-medium">{currentLocation.hours}</p>
+                <p className="text-gray-700 font-medium">
+                  {currentLocation.hours}
+                </p>
               </div>
 
               <div className="bg-kinee-gray rounded-2xl p-6">
@@ -184,9 +204,11 @@ const Contact = () => {
                   <div className="w-10 h-10 bg-kinee-blue/10 rounded-full flex items-center justify-center">
                     <Phone size={20} className="text-kinee-blue" />
                   </div>
-                  <h3 className="font-bold text-kinee-navy text-sm">Téléphone</h3>
+                  <h3 className="font-bold text-kinee-navy text-sm">
+                    Téléphone
+                  </h3>
                 </div>
-                <a 
+                <a
                   href={`tel:${currentLocation.phone}`}
                   className="text-kinee-lightblue font-medium hover:text-kinee-blue transition-colors"
                 >
@@ -204,7 +226,7 @@ const Contact = () => {
                 <h3 className="font-bold text-kinee-navy">Langues parlées</h3>
               </div>
               <p className="text-gray-700">
-                {currentLocation.languages.join(', ')}
+                {currentLocation.languages.join(", ")}
               </p>
             </div>
 
@@ -219,8 +241,11 @@ const Contact = () => {
                 </div>
                 <ul className="space-y-2">
                   {currentLocation.transport.map((item, index) => (
-                    <li key={index} className="flex items-center gap-2 text-gray-700">
-                      {item.includes('Tramway') ? (
+                    <li
+                      key={index}
+                      className="flex items-center gap-2 text-gray-700"
+                    >
+                      {item.includes("Tramway") ? (
                         <Train size={16} className="text-kinee-lightblue" />
                       ) : (
                         <Bus size={16} className="text-kinee-lightblue" />

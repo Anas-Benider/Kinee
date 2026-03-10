@@ -12,7 +12,7 @@ const variantClasses: Record<ButtonVariant, string> = {
   primary: "bg-[#435572]",
   secondary: "bg-[#94AFB6]",
   gradient:
-    "bg-gradient-to-l from-[#435572] to-[#94AFB6] hover:bg-none hover:bg-[#94AFB6]",
+    "bg-gradient-to-l from-[#435572] to-[#94AFB6] hover:from-[#94AFB6] hover:to-[#94AFB6]",
 };
 
 export function buttonVariants(options?: {

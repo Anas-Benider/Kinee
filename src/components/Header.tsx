@@ -26,18 +26,8 @@ const Header = () => {
   ];
 
   return (
-    <header
-      className="fixed top-0 left-0 right-0 z-50 transition-all duration-300 py-6"
-      style={{
-        background:
-          "linear-gradient(90deg, #435572 0%, #435572 60%, #B0B9BC 100%)",
-        boxShadow: "0 4px 16px rgba(0,0,0,0.12)",
-      }}
-    >
-      <div
-        className="mx-auto px-4 sm:px-6 lg:px-8"
-        style={{ maxWidth: "clamp(1280px, 88vw, 1760px)" }}
-      >
+    <header className="fixed left-0 right-0 top-0 z-50 bg-[linear-gradient(90deg,#435572_0%,#435572_60%,#B0B9BC_100%)] py-4 shadow-[0_4px_16px_rgba(0,0,0,0.12)] transition-all duration-300">
+      <div className="mx-auto max-w-[clamp(1280px,88vw,1760px)] px-4 sm:px-6 lg:px-8">
         <div className="relative flex items-center justify-between">
           {/* Logo — coin gauche */}
           <Link
@@ -58,12 +48,9 @@ const Header = () => {
               <Link
                 key={link.href}
                 href={link.href}
-                className="transition-colors duration-200 text-white"
-                style={{
-                  fontFamily: "'Schibsted Grotesk', system-ui, sans-serif",
-                  fontWeight: idx === 0 ? 800 : 500,
-                  fontSize: "16px",
-                }}
+                className={`text-white transition-colors duration-200 [font-family:'Schibsted_Grotesk',system-ui,sans-serif] text-[16px] ${
+                  idx === 0 ? "font-extrabold" : "font-medium"
+                }`}
               >
                 {link.label}
               </Link>
@@ -96,7 +83,7 @@ const Header = () => {
 
         {/* Mobile Navigation */}
         {isMobileMenuOpen && (
-          <div className="md:hidden absolute top-full left-0 right-0 bg-white shadow-lg py-4 animate-slide-up">
+          <div className="absolute left-0 right-0 top-full bg-white py-4 shadow-lg md:hidden animate-[slideUp_0.6s_ease-out_forwards]">
             <nav className="flex flex-col space-y-4 px-4">
               {navLinks.map((link) => (
                 <Link

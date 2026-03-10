@@ -42,46 +42,26 @@ const loopCards = [...baseCards, ...baseCards];
 const Testimonials = () => {
   return (
     <section className="w-full bg-white" aria-labelledby="testimonials-heading">
-      <div className="testimonials-frame">
+      <div className="flex w-full flex-col items-start gap-10">
         {/* Section Header */}
         <motion.div
           initial={{ opacity: 0, y: 20 }}
           whileInView={{ opacity: 1, y: 0 }}
           viewport={{ once: true }}
           transition={{ duration: 0.5 }}
-          className="relative my-8 mt-16"
+          className="relative mt-20"
         >
-          <div
-            style={{ display: "flex", alignItems: "flex-start", gap: "40px" }}
-          >
-            <div
-              style={{
-                paddingLeft: "clamp(24px, 4.4vw, 84px)",
-                minWidth: "200px",
-              }}
-            >
+          <div className="flex items-center gap-10">
+            <div className="min-w-[200px] pl-[clamp(24px,4.4vw,84px)]">
               <h2
                 id="testimonials-heading"
-                style={{
-                  fontFamily: "'Schibsted Grotesk', sans-serif",
-                  fontWeight: 700,
-                  fontSize: "40px",
-                  letterSpacing: "-0.8px",
-                  color: "#435572",
-                }}
+                className="[font-family:'Schibsted_Grotesk',sans-serif] text-[40px] font-bold tracking-[-0.8px] text-[#435572]"
               >
                 Témoignages
               </h2>
             </div>
-            <div style={{ marginLeft: "10px", marginTop: "12.5px", flex: 1 }}>
-              <p
-                style={{
-                  fontFamily: "'Montserrat', sans-serif",
-                  fontWeight: 500,
-                  fontSize: "20px",
-                  color: "#8e9fb9",
-                }}
-              >
+            <div className="mt-[12.5px] ml-[30px] flex-1">
+              <p className="[font-family:'Montserrat',sans-serif] text-[20px] font-medium text-[#8e9fb9]">
                 Avis de nos clients : consultez nos témoignages et découvrez nos
                 prestations.
               </p>
@@ -114,21 +94,14 @@ const Testimonials = () => {
                   className="w-[606px] flex-shrink-0"
                 >
                   {/* Bubble card — true speech-bubble SVG shape */}
-                  <div
-                    style={{
-                      position: "relative",
-                      width: "606px",
-                      height: "258px",
-                      filter: "drop-shadow(0 2px 20px rgba(67, 85, 114, 0.6))",
-                    }}
-                  >
+                  <div className="relative h-[258px] w-[606px] [filter:drop-shadow(0_2px_10px_rgba(67,85,114,0.6))]">
                     <svg
                       width="606"
                       height="258"
                       viewBox="0 0 606 258"
                       fill="none"
                       xmlns="http://www.w3.org/2000/svg"
-                      style={{ position: "absolute", top: 0, left: 0 }}
+                      className="absolute left-0 top-0"
                     >
                       <defs>
                         <linearGradient
@@ -190,51 +163,19 @@ const Testimonials = () => {
                     </svg>
 
                     {/* Text content */}
-                    <div
-                      style={{
-                        position: "absolute",
-                        top: 0,
-                        left: 0,
-                        width: "606px",
-                        height: "237.95px",
-                        padding: "28px 32px",
-                        boxSizing: "border-box",
-                      }}
-                    >
-                      <p
-                        className="leading-relaxed whitespace-pre-line"
-                        style={{
-                          fontFamily: "'Montserrat', sans-serif",
-                          fontWeight: 500,
-                          color: "#ffffff",
-                          fontSize: "13px",
-                        }}
-                      >
+                    <div className="absolute left-0 top-0 box-border h-[237.95px] w-[606px] px-8 py-7">
+                      <p className="whitespace-pre-line [font-family:'Montserrat',sans-serif] text-[13px] font-medium leading-relaxed text-white">
                         {testimonial.content}
                       </p>
                     </div>
                   </div>
 
                   {/* Author info */}
-                  <div style={{ marginTop: "28px", paddingLeft: "4px" }}>
-                    <p
-                      style={{
-                        fontFamily: "'Schibsted Grotesk', sans-serif",
-                        fontWeight: 600,
-                        fontSize: "18px",
-                        color: "#435572",
-                      }}
-                    >
+                  <div className="mt-7 pl-32">
+                    <p className="[font-family:'Schibsted_Grotesk',sans-serif] text-[18px] font-semibold text-[#435572]">
                       {testimonial.name}
                     </p>
-                    <p
-                      style={{
-                        fontFamily: "'Montserrat', sans-serif",
-                        fontWeight: 400,
-                        fontSize: "16px",
-                        color: "#0c1119",
-                      }}
-                    >
+                    <p className="[font-family:'Montserrat',sans-serif] text-[16px] font-normal text-[#0c1119]">
                       {testimonial.visitDate}
                     </p>
                   </div>

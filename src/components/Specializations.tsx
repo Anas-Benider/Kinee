@@ -1,19 +1,25 @@
-'use client';
+"use client";
 
-import { motion } from 'framer-motion';
+import { motion } from "framer-motion";
 
 const specializations = [
-  'cardiologie',
-  'Pédiatrie',
-  'Pneumologie',
-  'Orthopédie',
-  'Vestibulaire',
-  'Dos',
-  'Traumatologie',
-  'Sport',
-  'Oncologie',
-  'Neurologie',
-  'Gériatrie',
+  "cardiologie",
+  "Pédiatrie",
+  "Pneumologie",
+  "Orthopédie",
+  "Vestibulaire",
+  "Dos",
+  "Traumatologie",
+  "Sport",
+  "Oncologie",
+  "Neurologie",
+  "Gériatrie",
+];
+
+const loopSpecializations = [
+  ...specializations,
+  ...specializations,
+  ...specializations,
 ];
 
 const Specializations = () => {
@@ -26,7 +32,7 @@ const Specializations = () => {
           whileInView={{ opacity: 1, y: 0 }}
           viewport={{ once: true }}
           transition={{ duration: 0.5 }}
-          className="text-3xl md:text-4xl font-bold text-kinee-navy mb-12 specializations-title"
+          className="mb-12 text-3xl font-bold text-kinee-navy [font-family:'Schibsted_Grotesk',system-ui,sans-serif] md:text-4xl"
         >
           Nos spécialisations, adaptées à vos besoins
         </motion.h2>
@@ -44,7 +50,7 @@ const Specializations = () => {
               <img
                 src="/images/image.png"
                 alt="Kinésithérapeute avec patient"
-                style={{ width: '100%', height: '340px', objectFit: 'cover' }}
+                className="h-[340px] w-full object-cover"
               />
             </div>
           </motion.div>
@@ -57,20 +63,20 @@ const Specializations = () => {
             transition={{ duration: 0.5 }}
             className="space-y-6 pt-12"
           >
-            <p style={{ fontFamily: "'Montserrat', sans-serif", fontWeight: 500, fontSize: '20px', lineHeight: '30px', letterSpacing: '0', color: '#8E9FB9' }}>
-              kinee est un ensemble de centres de kinésithérapie offrant des soins de qualité
-              dès l'accueil dans un environnement agréable et bien équipé.
+            <p className="[font-family:'Montserrat',sans-serif] text-[20px] font-medium leading-[30px] tracking-normal text-[#8E9FB9]">
+              kinee est un ensemble de centres de kinésithérapie offrant des
+              soins de qualité dès l'accueil dans un environnement agréable et
+              bien équipé.
             </p>
 
-            <p style={{ fontFamily: "'Montserrat', sans-serif", fontWeight: 500, fontSize: '20px', lineHeight: '30px', letterSpacing: '0', color: '#8E9FB9' }}>
-              Notre engagement comprend un accompagnement bienveillant dès l'accueil,
-              l'expertise d'une équipe professionnelle, des soins personnalisés adaptés
-              à vos besoins et votre progression, et des outils performants avec plusieurs
-              plateaux techniques.
+            <p className="[font-family:'Montserrat',sans-serif] text-[20px] font-medium leading-[30px] tracking-normal text-[#8E9FB9]">
+              Notre engagement comprend un accompagnement bienveillant dès
+              l'accueil, l'expertise d'une équipe professionnelle, des soins
+              personnalisés adaptés à vos besoins et votre progression, et des
+              outils performants avec plusieurs plateaux techniques.
             </p>
           </motion.div>
         </div>
-
       </div>
 
       {/* Specializations Tags - full-width horizontal scroll */}
@@ -79,31 +85,23 @@ const Specializations = () => {
         whileInView={{ opacity: 1, y: 0 }}
         viewport={{ once: true }}
         transition={{ duration: 0.5, delay: 0.2 }}
-        className="mt-12"
+        className="mt-12 overflow-hidden"
       >
-        <div className="specializations-frame px-16">
-          {specializations.map((spec, index) => (
-            <motion.button
-              key={spec}
-              initial={{ opacity: 0, scale: 0.9 }}
-              whileInView={{ opacity: 1, scale: 1 }}
-              viewport={{ once: true }}
-              transition={{ duration: 0.3, delay: index * 0.05 }}
-              className="spec-tag flex-shrink-0"
+        <motion.div
+          className="flex h-[72px] w-max flex-row items-center gap-[10px] px-16"
+          animate={{ x: ["0%", "-33.333%"] }}
+          transition={{ duration: 45, ease: "linear", repeat: Infinity }}
+        >
+          {loopSpecializations.map((spec, index) => (
+            <button
+              key={`${spec}-${index}`}
+              className="relative inline-flex h-[56px] w-auto flex-shrink-0 items-center justify-center overflow-hidden whitespace-nowrap rounded-[45px] border border-[#8E9FB9] bg-[linear-gradient(90deg,rgba(67,85,114,0.5)_0%,rgba(176,185,188,0.4)_100%)] px-[65px] py-[20px] [font-family:'Montserrat',system-ui,sans-serif] text-[18px] font-semibold leading-5 text-white hover:brightness-95"
             >
-              <span
-                style={{
-                  position: 'absolute',
-                  inset: 0,
-                  backgroundImage: "url(\"data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='300' height='300'%3E%3Cfilter id='noise'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='4' stitchTiles='stitch'/%3E%3CfeColorMatrix type='saturate' values='0'/%3E%3C/filter%3E%3Crect width='300' height='300' filter='url(%23noise)' opacity='1'/%3E%3C/svg%3E\")",
-                  opacity: 0.1,
-                  pointerEvents: 'none',
-                }}
-              />
-              <span style={{ position: 'relative' }}>{spec}</span>
-            </motion.button>
+              <span className="pointer-events-none absolute inset-0 opacity-10 [background-image:url('data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 width=%27300%27 height=%27300%27%3E%3Cfilter id=%27noise%27%3E%3CfeTurbulence type=%27fractalNoise%27 baseFrequency=%270.85%27 numOctaves=%274%27 stitchTiles=%27stitch%27/%3E%3CfeColorMatrix type=%27saturate%27 values=%270%27/%3E%3C/filter%3E%3Crect width=%27300%27 height=%27300%27 filter=%27url(%23noise)%27 opacity=%271%27/%3E%3C/svg%3E')]" />
+              <span className="relative">{spec}</span>
+            </button>
           ))}
-        </div>
+        </motion.div>
       </motion.div>
     </section>
   );
