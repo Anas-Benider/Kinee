@@ -1,8 +1,9 @@
-'use client';
+"use client";
 
-import { useState } from 'react';
-import { motion } from 'framer-motion';
-import PartenaireModal from './PartenaireModal';
+import { useState } from "react";
+import { motion } from "framer-motion";
+import PartenaireModal from "./PartenaireModal";
+import { Button } from "./ui/button";
 
 const Partners = () => {
   const [isPartenaireModalOpen, setIsPartenaireModalOpen] = useState(false);
@@ -11,7 +12,9 @@ const Partners = () => {
     <section
       id="partenaires"
       className="py-20"
-      style={{ background: 'linear-gradient(180deg, #f8f9fb 0%, #ffffff 100%)' }}
+      style={{
+        background: "linear-gradient(180deg, #f8f9fb 0%, #ffffff 100%)",
+      }}
     >
       <div className="max-w-screen-2xl mx-auto px-4 sm:px-6 lg:px-8 text-center">
         {/* Header */}
@@ -26,9 +29,9 @@ const Partners = () => {
             style={{
               fontFamily: "'Schibsted Grotesk', system-ui, sans-serif",
               fontWeight: 700,
-              fontSize: '2.25rem',
-              color: '#435572',
-              marginBottom: '16px',
+              fontSize: "2.25rem",
+              color: "#435572",
+              marginBottom: "16px",
             }}
           >
             Nos partenaires
@@ -37,15 +40,16 @@ const Partners = () => {
             style={{
               fontFamily: "'Montserrat', sans-serif",
               fontWeight: 400,
-              fontSize: '1rem',
-              color: '#8e9fb9',
-              maxWidth: '560px',
-              margin: '0 auto',
-              lineHeight: '1.6',
+              fontSize: "1rem",
+              color: "#8e9fb9",
+              maxWidth: "560px",
+              margin: "0 auto",
+              lineHeight: "1.6",
             }}
           >
-            Rejoignez notre réseau de partenaires et contribuez à offrir des soins de
-            kinésithérapie de qualité optimale.<br />
+            Rejoignez notre réseau de partenaires et contribuez à offrir des
+            soins de kinésithérapie de qualité optimale.
+            <br />
             Ensemble, nous pouvons faire une différence.
           </p>
         </motion.div>
@@ -61,7 +65,7 @@ const Partners = () => {
           <img
             src="/images/partenaire.png"
             alt="Nos partenaires"
-            style={{ maxWidth: '100%', height: 'auto' }}
+            style={{ maxWidth: "100%", height: "auto" }}
           />
         </motion.div>
 
@@ -72,25 +76,14 @@ const Partners = () => {
           viewport={{ once: true }}
           transition={{ duration: 0.5, delay: 0.2 }}
         >
-          <button
+          <Button
+            type="button"
+            variant="gradient"
             onClick={() => setIsPartenaireModalOpen(true)}
-            style={{
-              background: 'linear-gradient(90deg, #94AFB6 12%, #435572 85%)',
-              color: '#fff',
-              width: '210px',
-              height: '50px',
-              padding: '0',
-              borderRadius: '24px',
-              fontFamily: "'Schibsted Grotesk', system-ui, sans-serif",
-              fontWeight: 600,
-              fontSize: '0.95rem',
-              border: 'none',
-              cursor: 'pointer',
-            }}
-            className="transition-all duration-300 hover:opacity-90"
+            className="shadow-[0_2px_8px_rgba(67,85,114,0.2)] hover:opacity-90"
           >
             Collaborons
-          </button>
+          </Button>
         </motion.div>
       </div>
 
