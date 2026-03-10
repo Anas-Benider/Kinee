@@ -1,4 +1,4 @@
-@import url('https://fonts.googleapis.com/css2?family=Montserrat:wght@400;700&family=Lora:wght@400;700&display=swap');
+@import url('https://fonts.googleapis.com/css2?family=Schibsted+Grotesk:wght@400;700&family=Montserrat:wght@400;700&family=Lora:wght@400;700&display=swap');
 
 @tailwind base;
 @tailwind components;
@@ -338,6 +338,37 @@ a {
   }
 }
 
+/* 1440x900 — texte un peu bas */
+@media (max-width: 1440px) {
+  .hero-content-left {
+    margin-left: -20px !important;
+    margin-top: 80px !important;
+  }
+}
+
+/* 1920x1080 — texte à gauche */
+@media (min-width: 1800px) {
+  .hero-content-left {
+    margin-left: -200px !important;
+    margin-top: 120px !important;
+  }
+}
+
+@media (min-width: 1440px) {
+  .hero-title {
+    font-size: 90px;
+    line-height: 106px;
+  }
+}
+
+@media (min-width: 1920px) {
+  .hero-title {
+    font-size: 110px;
+    line-height: 128px;
+    letter-spacing: -6px;
+  }
+}
+
 /* Testimonials responsive frame and cards
    - Desktop (>=1440px): keep Figma layout (fixed 1440px frame, absolute cards overflow)
    - Mobile (<1440px): make frame fluid and cards scrollable horizontally with padding
@@ -401,5 +432,12 @@ a {
   .hero-subtitle {
     font-size: 12px;
     line-height: 16px;
+  }
+}
+
+@media (min-width: 1920px) {
+  .cards-frame {
+    gap: 70px;
+    padding: 0 120px;
   }
 }

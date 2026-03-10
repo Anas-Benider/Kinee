@@ -13,7 +13,7 @@ const Partners = () => {
       className="py-20"
       style={{ background: 'linear-gradient(180deg, #f8f9fb 0%, #ffffff 100%)' }}
     >
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 text-center">
+      <div className="max-w-screen-2xl mx-auto px-4 sm:px-6 lg:px-8 text-center">
         {/* Header */}
         <motion.div
           initial={{ opacity: 0, y: 20 }}

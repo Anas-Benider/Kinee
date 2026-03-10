@@ -80,6 +80,7 @@ function KineeLogo({ size = "md" }: { size?: "sm" | "md" | "lg" }) {
         letterSpacing="-1"
         fill="#4a6b8a">kinee</text>
       {/* subtitle */}
+      
       <text x="37" y="86"
         fontFamily="Arial, sans-serif"
         fontSize="11"
@@ -100,9 +101,8 @@ function Input({ label, type = "text", placeholder, value, onChange, required, r
           placeholder={placeholder}
           value={value}
           onChange={onChange}
-          className={`w-full px-4 py-3 rounded-xl border text-[#1a202c] placeholder-[#a0aec0] text-sm outline-none transition-all duration-200
-            ${error ? "border-red-400 bg-red-50 focus:border-red-500 focus:ring-2 focus:ring-red-100"
-                    : "border-[#e2e8f0] bg-white focus:border-[#1e3a5f] focus:ring-2 focus:ring-[#1e3a5f]/10"}`}
+          className={`w-full px-4 py-3 border text-[#1a202c] placeholder-[#a0aec0] text-sm outline-none transition-all duration-200`}
+          style={{ borderRadius: '8px', ...(error ? { borderColor: '#fc8181', backgroundColor: '#fff5f5' } : { borderColor: '#e2e8f0', backgroundColor: '#fff' }) }}
         />
         {rightIcon && <div className="absolute right-3 top-1/2 -translate-y-1/2">{rightIcon}</div>}
       </div>
@@ -113,9 +113,9 @@ function Input({ label, type = "text", placeholder, value, onChange, required, r
 
 // ─── BUTTON ──────────────────────────────────────────────────────────────────
 function Button({ children, onClick, loading, disabled, variant = "primary", className = "" }: ButtonProps) {
-  const base = "w-full py-3.5 rounded-xl font-semibold text-sm transition-all duration-200 flex items-center justify-center gap-2";
+  const base = "w-full py-3.5 font-semibold text-sm transition-all duration-200 flex items-center justify-center gap-2";
   const variants: Record<string, string> = {
-    primary: "bg-[#1e3a5f] text-white hover:bg-[#16304f] active:scale-[0.98] shadow-md shadow-[#1e3a5f]/20",
+    primary: "bg-[#1e3a5f] text-white hover:bg-[#16304f] active:scale-[0.98] shadow-md shadow-[#1e3a5f]/20 rounded-[25px]",
     ghost: "bg-transparent text-[#1e3a5f] hover:underline",
   };
   return (
@@ -174,52 +174,40 @@ function LoginScreen({ onForgot, onSuccess }: LoginScreenProps) {
   };
 
   return (
-    <div className="min-h-screen flex bg-white overflow-hidden relative">
-      {/* LEFT — image section */}
-      <div className="hidden md:flex w-[45%] relative">
-        {/* Blue background */}
-        <div 
-          className="absolute inset-0"
-          style={{
-            background: 'linear-gradient(180deg, #1e3a5f 0%, #3d5a7a 50%, #7a9cb8 100%)',
-          }} 
-        />
-        
-        {/* Text overlay */}
+    <div className="min-h-screen flex overflow-hidden relative"
+      style={{ backgroundImage: "url('/images/Dashboard login 4 (1).png')", backgroundSize: '100% 100%', backgroundRepeat: 'no-repeat' }}
+    >
+      {/* Top-right asymmetric corner — fills the triangle with white */}
+      <div
+        className="absolute top-0 right-0 bg-white z-[4]"
+        style={{ width: '28%', height: '22%', borderBottomLeftRadius: '100%' }}
+      />
+
+      {/* Hero image — left side */}
+      <div className="hidden md:block absolute left-0 top-0 bottom-0 w-[50%] z-[6]">
         <div className="absolute top-7 left-8 z-20">
-          <span className="text-white font-medium text-lg tracking-wide">
+          <span style={{ fontFamily: "'Schibsted Grotesk', system-ui, sans-serif", fontWeight: 600, fontSize: '28px', color: '#ffffff', lineHeight: '1.3' }}>
             Par les kinés, pour les patients.
           </span>
         </div>
-        
-        {/* Image - centered in the blue frame, can overflow to white area */}
-        <img 
-          src="/images/9b73cf06976fb85fba93b31f601a1ded85bf94d2.png" 
+        <img
+          src="/images/9b73cf06976fb85fba93b31f601a1ded85bf94d2.png"
           alt="Kinésithérapeutes professionnels"
-          className="absolute top-[55%] left-[45%] -translate-x-1/2 -translate-y-1/2 w-[170%] max-w-none h-auto z-10"
-          style={{ imageRendering: 'auto' }}
+          className="absolute"
+          style={{ width: '270%', bottom: 0, left: '50%', transform: 'translateX(-50%)' }}
         />
       </div>
-      
-      {/* White curved overlay - creates the circle effect */}
-      <div 
-        className="absolute top-0 bottom-0 w-[60%] right-0 bg-white z-[5]"
-        style={{
-          borderRadius: '50% 0 0 50% / 50% 0 0 50%',
-          left: '30%'
-        }}
-      />
 
-      {/* RIGHT — form */}
-      <div className="flex-1 flex flex-col items-center justify-center px-8 py-12 z-[15] relative">
-        <div className="w-full max-w-md flex flex-col gap-6">
+      {/* RIGHT — form aligné dans la zone blanche */}
+      <div className="absolute right-0 top-0 bottom-0 w-[55%] flex flex-col items-center justify-center px-8 py-12 z-[15]">
+        <div className="w-full max-w-md flex flex-col gap-6 ml-[15%]">
           <div className="text-center">
-            <h1 className="text-2xl font-bold text-[#1e3a5f] mb-2" style={{fontFamily:"Georgia,serif"}}>
+            <h1 className="mb-2" style={{ fontFamily: "'Schibsted Grotesk', system-ui, sans-serif", fontWeight: 700, fontSize: '28px', color: '#1e3a5f' }}>
               Bienvenue sur Kinee
             </h1>
             <p className="text-[#718096] text-sm leading-relaxed">
-              Connectez-vous pour accéder à votre espace patient et gérer<br/>
-              vos rendez-vous, bilans et documents en toute simplicité.
+              Connectez-vous pour piloter la performance de vos centres et<br/>
+              accéder à l'ensemble de vos suivis détaillés.
             </p>
           </div>
 

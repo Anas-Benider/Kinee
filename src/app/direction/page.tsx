@@ -1,9 +1,17 @@
 "use client";
 import { useState, ReactNode } from "react";
 import {
-  BarChart, Bar, XAxis, YAxis, Tooltip, ResponsiveContainer,
-  AreaChart, Area, CartesianGrid,
+  Bar, BarChart, XAxis, YAxis, Tooltip, ResponsiveContainer,
+  AreaChart, Area, CartesianGrid, ComposedChart, Line,
 } from "recharts";
+import {
+  ChartContainer,
+  ChartLegend,
+  ChartLegendContent,
+  ChartTooltip,
+  ChartTooltipContent,
+  type ChartConfig,
+} from "@/components/ui/chart";
 
 // ─── TYPES ───────────────────────────────────────────────────────────────────
 interface KPICardProps {
@@ -41,6 +49,33 @@ const bilanData = [
   { month: "Nov", generes: 48, envoyes: 40 },
   { month: "Déc", generes: 42, envoyes: 35 },
 ];
+
+const patientAreaData = [
+  { month: "Juin", patients: 65, bar: 100 },
+  { month: "Juil", patients: 75, bar: 100 },
+  { month: "Aoû", patients: 48, bar: 100 },
+  { month: "Sep", patients: 52, bar: 100 },
+  { month: "Oct", patients: 93, bar: 100 },
+  { month: "Juin", patients: 68, bar: 100 },
+  { month: "Nov", patients: 100, bar: 100 },
+  { month: "Déc", patients: 88, bar: 100 },
+];
+
+function PatientTooltip({ active, payload }: any) {
+  if (active && payload && payload.length) {
+    return (
+      <div style={{background:"#2d3748", color:"white", padding:"6px 14px", borderRadius:8, fontSize:13, fontWeight:600, boxShadow:"0 4px 12px rgba(0,0,0,0.15)", pointerEvents:"none"}}>
+        {payload[0].value} Patients
+      </div>
+    );
+  }
+  return null;
+}
+
+const bilanChartConfig = {
+  generes: { label: "Bilans générés", color: "#435572" },
+  envoyes: { label: "Bilans envoyés", color: "#8E9FB9" },
+} satisfies ChartConfig;
 
 const patientsData = [
   { month: "Juin", value: 40 },
@@ -108,10 +143,13 @@ function KineeLogo() {
 function KPICard({ title, value, change, positive, icon }: KPICardProps) {
   return (
     <div style={{
-      background:"white", borderRadius:12, padding:"16px 20px",
-      flex:1, minWidth:0,
-      boxShadow:"0 1px 4px rgba(0,0,0,0.07)",
+      background:"linear-gradient(to right, #ffffff, #8E9FB9)",
+      borderRadius:24, padding:"27px 22px",
+      width:331, height:145,
+      border:"1px solid #8F9FB9",
+      boxSizing:"border-box",
       display:"flex", flexDirection:"column", gap:10,
+      flexShrink:0,
     }}>
       <div style={{display:"flex", justifyContent:"space-between", alignItems:"flex-start"}}>
         <span style={{fontSize:13, color:"#718096", fontWeight:500}}>{title}</span>
@@ -229,44 +267,60 @@ export default function DashboardDirection() {
   const allActivities = [...activities, ...activities, ...activities].slice(0, 14);
 
   return (
-    <div style={{minHeight:"100vh", background:"#f4f6f9", fontFamily:"system-ui,sans-serif"}}>
+    <div style={{minHeight:"100vh", width:"100%", background:"#f4f6f9", fontFamily:"system-ui,sans-serif"}}>
 
       {/* ── TOPBAR ── */}
       <div style={{
         background:"white", borderBottom:"1px solid #e8ecf0",
-        padding:"0 24px", height:56,
+        padding:"0 24px", height:107, width:'100%',
         display:"flex", alignItems:"center", justifyContent:"space-between",
         position:"sticky", top:0, zIndex:50,
+        boxSizing:"border-box",
       }}>
-        <div style={{display:"flex", alignItems:"center", gap:20}}>
-          <KineeLogo/>
-          <div style={{borderLeft:"1px solid #e2e8f0", paddingLeft:20}}>
-            <div style={{fontSize:15, fontWeight:700, color:"#1a202c"}}>Tableau de bord - Direction</div>
-            <div style={{fontSize:11, color:"#718096"}}>Voici un aperçu de votre tableau de bord.</div>
-          </div>
-        </div>
+        <img
+          src="/images/header-direction.png"
+          alt="Tableau de bord - Direction"
+          style={{ height: '40px', width: 'auto', objectFit: 'contain' }}
+        />
         <div style={{display:"flex", alignItems:"center", gap:12}}>
           {/* Centre selector */}
           <div style={{position:"relative"}}>
-            <div style={{
-              display:"flex", alignItems:"center", gap:8,
-              border:"1px solid #e2e8f0", borderRadius:8, padding:"6px 12px",
-              cursor:"pointer", fontSize:13, color:"#4a5568", background:"white",
-              minWidth:160,
-            }}>
-              <span style={{flex:1}}>{selectedCentre}</span>
-              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
-                <polyline points="6 9 12 15 18 9"/>
-              </svg>
-            </div>
+            <select
+              value={selectedCentre}
+              onChange={e => setSelectedCentre(e.target.value)}
+              style={{
+                appearance:"none", display:"flex", alignItems:"center",
+                border:"1px solid #e2e8f0", borderRadius:8, padding:"6px 36px 6px 12px",
+                cursor:"pointer", fontSize:13, color:"#4a5568", background:"white",
+                minWidth:180, outline:"none",
+              }}
+            >
+              <option value="Sélection du centre">Sélection du centre</option>
+              <option value="Centre Nice">Centre Nice</option>
+              <option value="Centre Carros">Centre Carros</option>
+            </select>
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#4a5568" strokeWidth="2"
+              style={{position:"absolute", right:10, top:"50%", transform:"translateY(-50%)", pointerEvents:"none"}}>
+              <polyline points="6 9 12 15 18 9"/>
+            </svg>
           </div>
-          {/* Avatar */}
-          <div style={{
-            width:36, height:36, borderRadius:8,
-            background:"#1e3a5f",
-            display:"flex", alignItems:"center", justifyContent:"center",
-            color:"white", fontWeight:700, fontSize:14, cursor:"pointer",
-          }}>D</div>
+          {/* Logout button */}
+          <button
+            onClick={() => window.location.href = '/auth'}
+            style={{
+              display:"flex", alignItems:"center", gap:6,
+              background:"#1e3a5f", color:"white",
+              border:"none", borderRadius:8, padding:"7px 14px",
+              cursor:"pointer", fontSize:13, fontWeight:600,
+            }}
+          >
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
+              <path d="M9 21H5a2 2 0 01-2-2V5a2 2 0 012-2h4"/>
+              <polyline points="16 17 21 12 16 7"/>
+              <line x1="21" y1="12" x2="9" y2="12"/>
+            </svg>
+            Déconnexion
+          </button>
         </div>
       </div>
 
@@ -366,7 +420,7 @@ export default function DashboardDirection() {
         )}
 
         {/* ── KPI CARDS ── */}
-        <div style={{display:"flex", gap:14, marginBottom:20, flexWrap:"wrap"}}>
+        <div style={{display:"flex", gap:10, marginBottom:20, flexWrap:"nowrap"}}>
           <KPICard title="Patients" value="243" change="50%" positive={true}
             icon={<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><path d="M20 21v-2a4 4 0 00-4-4H8a4 4 0 00-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>}/>
           <KPICard title="Bilans générés" value="37" change="10%" positive={false}
@@ -381,52 +435,53 @@ export default function DashboardDirection() {
         <div style={{display:"grid", gridTemplateColumns:"1fr 1fr", gap:14, marginBottom:14}}>
           {/* Bilans générés vs envoyés */}
           <div style={{background:"white", borderRadius:12, padding:"18px 20px", boxShadow:"0 1px 4px rgba(0,0,0,0.06)"}}>
-            <div style={{display:"flex", justifyContent:"space-between", alignItems:"center", marginBottom:14}}>
-              <span style={{fontSize:13, fontWeight:600, color:"#1a202c"}}>Bilans générés vs bilans envoyés</span>
-              <div style={{display:"flex", gap:12}}>
-                {[["#2d5f87","Bilans générés"],["#b0c8de","Bilans envoyés"]].map(([c,l])=>(
-                  <div key={l} style={{display:"flex",alignItems:"center",gap:5}}>
+            <div style={{display:"flex", justifyContent:"space-between", alignItems:"center", marginBottom:8}}>
+              <span style={{fontSize:13, fontWeight:600, color:"#1a202c"}}>
+                Bilans générés vs bilans envoyés
+              </span>
+              <div style={{display:"flex", gap:16}}>
+                {[["#435572","Bilans générés"],["#8E9FB9","Bilans envoyés"]].map(([c,l])=>(
+                  <div key={l} style={{display:"flex",alignItems:"center",gap:6}}>
                     <div style={{width:10,height:10,borderRadius:2,background:c}}/>
-                    <span style={{fontSize:10,color:"#718096"}}>{l}</span>
+                    <span style={{fontSize:11,color:"#718096"}}>{l}</span>
                   </div>
                 ))}
               </div>
             </div>
-            <ResponsiveContainer width="100%" height={180}>
-              <BarChart data={bilanData} barGap={2}>
-                <XAxis dataKey="month" tick={{fontSize:10,fill:"#a0aec0"}} axisLine={false} tickLine={false}/>
-                <YAxis tick={{fontSize:10,fill:"#a0aec0"}} axisLine={false} tickLine={false}/>
-                <Tooltip contentStyle={{fontSize:11,borderRadius:8,border:"none",boxShadow:"0 2px 8px rgba(0,0,0,0.1)"}}/>
-                <Bar dataKey="generes" fill="#2d5f87" radius={[3,3,0,0]} maxBarSize={16}/>
-                <Bar dataKey="envoyes" fill="#b0c8de" radius={[3,3,0,0]} maxBarSize={16}/>
+            <ChartContainer config={bilanChartConfig} style={{width:'766px', height:'197px'}}>
+              <BarChart accessibilityLayer data={bilanData}>
+                <CartesianGrid vertical={false} />
+                <XAxis dataKey="month" tickLine={false} tickMargin={10} axisLine={false} tick={{fontSize:10,fill:"#a0aec0"}}/>
+                <YAxis ticks={[0,20,40,60]} tickLine={false} axisLine={false} tick={{fontSize:10,fill:"#a0aec0"}}/>
+                <ChartTooltip content={<ChartTooltipContent hideLabel />} />
+                <Bar dataKey="generes" stackId="a" fill="var(--color-generes)" radius={[0,0,4,4]} />
+                <Bar dataKey="envoyes" stackId="a" fill="var(--color-envoyes)" radius={[4,4,0,0]} />
               </BarChart>
-            </ResponsiveContainer>
+            </ChartContainer>
           </div>
 
           {/* Nombre de patients par période */}
-          <div style={{background:"white", borderRadius:12, padding:"18px 20px", boxShadow:"0 1px 4px rgba(0,0,0,0.06)"}}>
-            <div style={{fontSize:13, fontWeight:600, color:"#1a202c", marginBottom:14}}>
+          <div style={{background:"white", borderRadius:16, border:"1px solid #e8edf3", boxShadow:"0 2px 12px rgba(0,0,0,0.06)", padding:"24px 20px 16px", width:453, height:331, boxSizing:"border-box", fontFamily:"system-ui, sans-serif"}}>
+            <div style={{color:"#3a4a5c", fontSize:15, fontWeight:600, marginBottom:20}}>
               Nombre de patients par période
             </div>
-            <ResponsiveContainer width="100%" height={180}>
-              <AreaChart data={patientsData}>
+            <ResponsiveContainer width="100%" height={170}>
+              <ComposedChart data={patientAreaData} margin={{top:15, right:8, left:-28, bottom:0}}>
                 <defs>
-                  <linearGradient id="patGrad" x1="0" y1="0" x2="0" y2="1">
-                    <stop offset="0%" stopColor="#2d5f87" stopOpacity={0.25}/>
-                    <stop offset="100%" stopColor="#2d5f87" stopOpacity={0.02}/>
+                  <linearGradient id="patGrad2" x1="0" y1="0" x2="0" y2="1">
+                    <stop offset="0%" stopColor="#c7d9f0" stopOpacity={0.25}/>
+                    <stop offset="100%" stopColor="#e8f0fa" stopOpacity={0}/>
                   </linearGradient>
                 </defs>
-                <CartesianGrid strokeDasharray="3 3" stroke="#f0f0f0" vertical={false}/>
-                <XAxis dataKey="month" tick={{fontSize:10,fill:"#a0aec0"}} axisLine={false} tickLine={false}/>
-                <YAxis tick={{fontSize:10,fill:"#a0aec0"}} axisLine={false} tickLine={false}/>
-                <Tooltip contentStyle={{fontSize:11,borderRadius:8,border:"none",boxShadow:"0 2px 8px rgba(0,0,0,0.1)"}}/>
-                <Area type="monotone" dataKey="value" stroke="#2d5f87" strokeWidth={2} fill="url(#patGrad)"
-                  dot={(props: any) => {
-                    if (props.payload.value === 93) return <circle key="dot-peak" cx={props.cx} cy={props.cy} r={5} fill="#2d5f87" stroke="white" strokeWidth={2}/>;
-                    return <circle key={`dot-${props.index}`} cx={props.cx} cy={props.cy} r={0} fill="none"/>;
-                  }}
+                <CartesianGrid vertical={false} stroke="#edf1f7" strokeDasharray="0"/>
+                <XAxis dataKey="month" axisLine={false} tickLine={false} tick={{fill:"#9aabb8", fontSize:12, fontWeight:400}} dy={8}/>
+                <YAxis axisLine={false} tickLine={false} tick={{fill:"#9aabb8", fontSize:11}} ticks={[0,20,40,60,80,100]} dx={-4}/>
+                <Tooltip content={<PatientTooltip/>} cursor={false}/>
+                <Bar dataKey="bar" fill="#F1F5F9" radius={[8,8,0,0]} maxBarSize={39}/>
+                <Line type="monotone" dataKey="patients" stroke="#435572" strokeWidth={2.5}
+                  dot={false} activeDot={{r:7, fill:"#2d3e50", stroke:"white", strokeWidth:2}}
                 />
-              </AreaChart>
+              </ComposedChart>
             </ResponsiveContainer>
           </div>
         </div>
@@ -446,19 +501,19 @@ export default function DashboardDirection() {
               <thead>
                 <tr>
                   {["Date","Praticien","Patient","Type de bilan","Statut","CA Estimé","Action"].map(h => (
-                    <th key={h} style={{textAlign:"left", fontSize:11, color:"#718096", fontWeight:600, paddingBottom:10, borderBottom:"1px solid #f0f0f0"}}>{h}</th>
+                    <th key={h} style={{textAlign:"left", fontFamily:"'Montserrat', sans-serif", fontWeight:500, fontSize:14, color:"#718096", paddingBottom:10, borderBottom:"1px solid #f0f0f0"}}>{h}</th>
                   ))}
                 </tr>
               </thead>
               <tbody>
                 {activities.map((a, i) => (
                   <tr key={i} style={{borderBottom:"1px solid #f8f8f8"}}>
-                    <td style={{fontSize:11, color:"#4a5568", padding:"8px 0"}}>{a.date}</td>
-                    <td style={{fontSize:11, color:"#4a5568", padding:"8px 0"}}>{a.praticien}</td>
-                    <td style={{fontSize:11, color:"#4a5568", padding:"8px 0"}}>{a.patient}</td>
-                    <td style={{fontSize:11, color:"#4a5568", padding:"8px 0"}}>{a.type}</td>
+                    <td style={{fontFamily:"'Montserrat', sans-serif", fontWeight:500, fontSize:14, color:"#4a5568", padding:"8px 0"}}>{a.date}</td>
+                    <td style={{fontFamily:"'Montserrat', sans-serif", fontWeight:500, fontSize:14, color:"#4a5568", padding:"8px 0"}}>{a.praticien}</td>
+                    <td style={{fontFamily:"'Montserrat', sans-serif", fontWeight:500, fontSize:14, color:"#4a5568", padding:"8px 0"}}>{a.patient}</td>
+                    <td style={{fontFamily:"'Montserrat', sans-serif", fontWeight:500, fontSize:14, color:"#4a5568", padding:"8px 0"}}>{a.type}</td>
                     <td style={{padding:"8px 0"}}><Badge statut={a.statut}/></td>
-                    <td style={{fontSize:11, color:"#4a5568", padding:"8px 0"}}>{a.ca}</td>
+                    <td style={{fontFamily:"'Montserrat', sans-serif", fontWeight:500, fontSize:14, color:"#4a5568", padding:"8px 0"}}>{a.ca}</td>
                     <td style={{padding:"8px 0"}}>
                       <div style={{display:"flex", gap:4}}>
                         <button onClick={() => setSelectedActivity(a)} style={{

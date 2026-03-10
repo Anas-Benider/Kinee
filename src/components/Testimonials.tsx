@@ -84,10 +84,10 @@ const Testimonials = () => {
           className="relative mb-8"
         >
           <div style={{ display: 'flex', alignItems: 'flex-start', gap: '40px' }}>
-            <div style={{ paddingLeft: '63px', width: '298px' }}>
+            <div style={{ paddingLeft: 'clamp(24px, 4.4vw, 84px)', minWidth: '200px' }}>
               <h2 id="testimonials-heading" style={{ fontFamily: "'Schibsted Grotesk', sans-serif", fontWeight: 700, fontSize: '40px', letterSpacing: '-0.8px', color: '#435572' }}>Témoignages</h2>
             </div>
-            <div style={{ marginLeft: '10px', marginTop: '12.5px', width: '783px' }}>
+            <div style={{ marginLeft: '10px', marginTop: '12.5px', flex: 1 }}>
               <p style={{ fontFamily: "'Montserrat', sans-serif", fontWeight: 500, fontSize: '20px', color: '#8e9fb9' }}>
                 Avis de nos clients : consultez nos témoignages et découvrez nos prestations.
               </p>

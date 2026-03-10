@@ -28,27 +28,29 @@ const Header = () => {
     <header
       className="fixed top-0 left-0 right-0 z-50 transition-all duration-300 py-4"
       style={{
-        background: 'linear-gradient(90deg, #2B3E52 0%, #8A9497 100%)',
+        background: 'linear-gradient(90deg, #8E9FB9 0%, #435572 75%, #B0B9BC 100%)',
         boxShadow: '0 4px 16px rgba(0,0,0,0.12)',
       }}
     >
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-        <div className="flex items-center justify-between">
-          {/* Logo */}
-          <div className="flex items-center justify-start">
-            <Link href="/" className="flex items-center" aria-label="Kinee - accueil">
-              <img src="/images/Logo (1).png" alt="kinee" className="w-[92px] h-auto object-contain" />
-            </Link>
-          </div>
+      <div className="mx-auto px-4 sm:px-6 lg:px-8" style={{ maxWidth: 'clamp(1280px, 88vw, 1760px)' }}>
+        <div className="relative flex items-center justify-between">
+          {/* Logo — coin gauche */}
+          <Link href="/" className="flex items-center" aria-label="Kinee - accueil">
+            <img src="/images/Logo (1).png" alt="kinee" className="w-[92px] h-auto object-contain" />
+          </Link>
 
-          {/* Desktop Navigation */}
-          <nav className="hidden md:flex items-center space-x-8 flex-1 justify-center">
+          {/* Desktop Navigation — centré absolument */}
+          <nav className="hidden md:flex items-center space-x-8 absolute left-1/2 -translate-x-1/2">
             {navLinks.map((link, idx) => (
               <Link
                 key={link.href}
                 href={link.href}
-                className={`font-medium transition-colors duration-200 ${idx === 0 ? 'text-white font-bold' : 'text-white'}`}
-                style={{ fontSize: '1rem' }}
+                className="transition-colors duration-200 text-white"
+                style={{
+                  fontFamily: "'Schibsted Grotesk', system-ui, sans-serif",
+                  fontWeight: idx === 0 ? 800 : 500,
+                  fontSize: '16px',
+                }}
               >
                 {link.label}
               </Link>
@@ -61,7 +63,10 @@ const Header = () => {
               href="#rendez-vous"
               className="font-semibold"
               style={{
+                position: 'relative',
+                overflow: 'hidden',
                 background: 'linear-gradient(135deg, #94AFB6 12%, #435572 85%)',
+                marginLeft: '40px',
                 color: '#fff',
                 width: '186px',
                 height: '40px',
@@ -71,10 +76,18 @@ const Header = () => {
                 fontSize: '1rem',
                 borderRadius: '24px',
                 boxShadow: '0 2px 8px rgba(67,85,114,0.2)',
-                border: 'none',
+                borderTop: '1px solid #182232',
+                borderBottom: '3px solid #182232',
+                borderLeft: '2px solid #182232',
+                borderRight: '2px solid #182232',
               }}
             >
-              Prendre un RDV
+              <span style={{
+                position: 'absolute', inset: 0,
+                backgroundImage: "url(\"data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='300' height='300'%3E%3Cfilter id='noise'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='4' stitchTiles='stitch'/%3E%3CfeColorMatrix type='saturate' values='0'/%3E%3C/filter%3E%3Crect width='300' height='300' filter='url(%23noise)' opacity='1'/%3E%3C/svg%3E\")",
+                opacity: 0.12, pointerEvents: 'none',
+              }} />
+              <span style={{ position: 'relative' }}>Prendre un RDV</span>
             </Link>
           </div>
 

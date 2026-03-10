@@ -248,7 +248,7 @@ const Equipment = () => {
 
   return (
     <section id="equipements" className="py-20" style={{ background: '#FAFDFF' }}>
-      <div style={{ maxWidth: '1440px', margin: '0 auto' }}>
+      <div style={{ maxWidth: '1920px', margin: '0 auto' }}>
         {/* Section Header */}
         <motion.div
           initial={{ opacity: 0, y: 20 }}
@@ -256,7 +256,7 @@ const Equipment = () => {
           viewport={{ once: true }}
           transition={{ duration: 0.5 }}
           className="text-center mb-16"
-          style={{ padding: '0 63px' }}
+          style={{ padding: '0 clamp(32px, 4.4vw, 84px)' }}
         >
           <h2
             style={{
@@ -296,8 +296,8 @@ const Equipment = () => {
             gap: '24px',
             overflowX: 'auto',
             overflowY: 'visible',
-            paddingLeft: '63px',
-            paddingRight: '63px',
+            paddingLeft: 'clamp(32px, 4.4vw, 84px)',
+            paddingRight: 'clamp(32px, 4.4vw, 84px)',
             paddingBottom: '20px',
             scrollbarWidth: 'none',
             msOverflowStyle: 'none',

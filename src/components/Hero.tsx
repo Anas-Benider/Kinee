@@ -10,30 +10,30 @@ const Hero = () => {
   const [isPraticienModalOpen, setIsPraticienModalOpen] = useState(false);
 
   return (
-    <section id="presentation" className="relative min-h-screen overflow-hidden">
+    <section id="presentation" className="relative overflow-hidden" style={{ height: '100vh' }}>
       {/* Background gradient */}
       <div
         className="absolute inset-0"
         style={{
-          background: 'linear-gradient(to right, #ffffff 0%, #8E9FB9 100%)'
+          background: 'linear-gradient(to right, #ffffff 0%, #ffffff 44%, #8E9FB9 100%)'
         }}
       />
       
-      <div className="relative max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-20 pb-20">
-        <div className="grid lg:grid-cols-2 gap-12 items-start min-h-[70vh]">
+      <div className="relative max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-20" style={{ height: '100%' }}>
+        <div className="grid lg:grid-cols-2 gap-12 items-start" style={{ height: '100%' }}>
           {/* Content */}
           <motion.div
             initial={{ opacity: 0, x: -30 }}
             animate={{ opacity: 1, x: 0 }}
             transition={{ duration: 0.6 }}
-            className="text-center lg:text-left"
-            style={{ position: 'relative', zIndex: 20, marginLeft: '-40px', marginTop: '120px' }}
+            className="text-center lg:text-left hero-content-left"
+            style={{ position: 'relative', zIndex: 20 }}
           >
             <h1
               className="hero-title mb-6"
-              style={{ color: '#435572' }}
+              style={{ color: '#435572', marginTop: '40px' }}
             >
-              Par les <span style={{ color: '#8E9FB9' }}>kinés</span><span style={{ fontWeight: 400, fontStyle: 'normal', fontFamily: 'Georgia, serif', fontSize: '1.5em', lineHeight: 0 }}>,</span><br />
+              Par les <span style={{ color: '#8E9FB9' }}>kinés</span><span style={{ fontWeight: 400, fontStyle: 'normal', fontFamily: 'Schibsted Grotesk', fontSize: '1.5em', lineHeight: 0 }}>,</span><br />
               pour les <span style={{ position: 'relative', display: 'inline-block', color: '#435572' }}>
                 patient
                 <img
@@ -46,6 +46,7 @@ const Hero = () => {
            
             <p
               className="hero-subtitle mb-8"
+              style={{ fontFamily: "'Montserrat', sans-serif", fontWeight: 700, fontSize: '14px', lineHeight: '20px', color: '#8E9FB9', marginTop: '-16px' }}
             >
               Centres de kinésithérapie avec des kinésithérapeutes (MKDE) et enseignants en activité physique adaptée (EAPA),<br />
               inspirés par vous pour des soins qui vous ressemblent.
@@ -91,8 +92,8 @@ const Hero = () => {
                   overflow: 'hidden',
                   background: '#435572',
                   color: '#fff',
-                  width: '186px',
-                  height: '48px',
+                  width: '244px',
+                  height: '50px',
                   borderRadius: '24px',
                   fontWeight: 600,
                   fontSize: '1rem',
@@ -125,15 +126,25 @@ const Hero = () => {
             initial={{ opacity: 0, x: 30 }}
             animate={{ opacity: 1, x: 0 }}
             transition={{ duration: 0.6, delay: 0.2 }}
-            className="relative flex justify-end items-start"
+            className="relative flex justify-end items-end"
+            style={{ height: '100%', minHeight: '80vh' }}
           >
             <img
               src="/images/9b73cf06976fb85fba93b31f601a1ded85bf94d2.png"
               alt="Kinésithérapeutes professionnels"
-              className="w-[200%] max-w-none h-auto object-contain object-top relative"
-              style={{ zIndex: 10, marginLeft: '550px' }}
+              className="max-w-none relative"
+              style={{
+                zIndex: 10,
+                height: '90vh',
+                width: 'auto',
+                maxWidth: 'none',
+                position: 'absolute',
+                bottom: 0,
+                right: '-8vw',
+                objectFit: 'contain',
+                objectPosition: 'bottom right',
+              }}
             />
-            {/* Decorative icon placed absolutely above the patient image */}
           </motion.div>
         </div>
       </div>
